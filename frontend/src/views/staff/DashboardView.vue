@@ -1,0 +1,1 @@
+<template><h1>This is staff dashboard</h1></template>
