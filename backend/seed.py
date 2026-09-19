@@ -15,7 +15,7 @@ def seed_admin():
         admin = User(
             name="Admin",
             email="admin@tma.com",
-            password=generate_password_hash("admin@123"),
+            password_hash=generate_password_hash("admin@123"),
             role=UserRole.ADMIN
         )
 

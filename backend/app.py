@@ -1,7 +1,7 @@
 from flask import Flask
 from models import db, User
 from routes.auth import auth_bp
-
+from routes.admin import admin_bp
 
 def create_app():
     app = Flask(__name__)
@@ -15,6 +15,7 @@ def create_app():
 
     # Register blueprints
     app.register_blueprint(auth_bp)
+    app.register_blueprint(admin_bp)
 
     # Create database tables
     with app.app_context():
