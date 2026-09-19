@@ -1,7 +1,6 @@
 import enum
 from flask_sqlalchemy import SQLAlchemy
 from flask_security import UserMixin
-
 from datetime import datetime, timezone
 
 db = SQLAlchemy()
@@ -25,6 +24,8 @@ class TrekDifficulty(enum.Enum):
 
 
 class TrekStatus(enum.Enum):
+    PENDING = "pending"
+    APPROVED = "approved"
     OPEN = "open"
     CLOSED = "closed"
     COMPLETED = "completed"
@@ -51,7 +52,7 @@ class User(db.Model, UserMixin):
         db.String(120),
         nullable=False
     )
-    
+
     email = db.Column(
         db.String(120),
         unique=True,
@@ -74,6 +75,65 @@ class User(db.Model, UserMixin):
         nullable=False,
         default=UserStatus.ACTIVE
     )
+
+    created_at = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc)
+    )
+
+    trekker_profile = db.relationship("Trekker", back_populates="user", uselist=False)
+    staff_profile   = db.relationship("Staff",   back_populates="user", uselist=False)
+    bookings        = db.relationship("Booking",  back_populates="user")
+
+
+class Trekker(db.Model):
+    __tablename__ = "trekkers"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=False,
+        unique=True
+    )
+
+    name = db.Column(db.String(200), nullable=False)
+
+    contact = db.Column(db.String(15), nullable=True)
+
+    user = db.relationship("User", back_populates="trekker_profile")
+
+
+class Staff(db.Model):
+    __tablename__ = "staff"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=False,
+        unique=True
+    )
+
+    name = db.Column(db.String(200), nullable=False)
+
+    contact = db.Column(db.String(15), nullable=True)
+
+    experience = db.Column(db.String(100), nullable=True)
+
+    specialization = db.Column(db.String(100), nullable=True)
+
+    status = db.Column(
+        db.Enum(UserStatus),
+        nullable=False,
+        default=UserStatus.ACTIVE
+    )
+
+    user           = db.relationship("User",  back_populates="staff_profile")
+    assigned_treks = db.relationship("Trek",  back_populates="staff")
 
 
 class Trek(db.Model):
@@ -102,25 +162,27 @@ class Trek(db.Model):
 
     staff_id = db.Column(
         db.Integer,
-        db.ForeignKey("users.id"),
+        db.ForeignKey("staff.id"),
         nullable=True
     )
 
     status = db.Column(
         db.Enum(TrekStatus),
         nullable=False,
-        default=TrekStatus.OPEN
+        default=TrekStatus.PENDING
     )
 
-    start_date = db.Column(
-        db.Date,
-        nullable=False
+    start_date = db.Column(db.Date, nullable=False)
+    end_date   = db.Column(db.Date, nullable=False)
+
+    created_at = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc)
     )
 
-    end_date = db.Column(
-        db.Date,
-        nullable=False
-    )
+    staff    = db.relationship("Staff",   back_populates="assigned_treks")
+    bookings = db.relationship("Booking", back_populates="trek")
 
 
 class Booking(db.Model):
@@ -157,6 +219,9 @@ class Booking(db.Model):
         nullable=False,
         default=PaymentStatus.PENDING
     )
+
+    user = db.relationship("User", back_populates="bookings")
+    trek = db.relationship("Trek", back_populates="bookings")
 
     __table_args__ = (
         db.UniqueConstraint("user_id", "trek_id", name="uq_user_trek"),
