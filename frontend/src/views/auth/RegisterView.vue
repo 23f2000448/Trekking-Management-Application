@@ -33,7 +33,7 @@ async function register() {
     console.log(data);
 
     if (response.ok) {
-        router.push("Login");
+        router.push({ name: "Login" });
     }
 }
 </script>

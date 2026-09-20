@@ -49,6 +49,11 @@ const routes = [
         name: 'AdminDashboard',
         component: () => import('@/views/admin/DashboardView.vue'),
       },
+      {
+        path: 'manage/treks',
+        name: 'ManageTreks',
+        component: () => import('@/views/admin/ManageTreks.vue')
+      }
     ],
   },
 

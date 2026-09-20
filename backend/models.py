@@ -184,6 +184,8 @@ class Trek(db.Model):
     staff    = db.relationship("Staff",   back_populates="assigned_treks")
     bookings = db.relationship("Booking", back_populates="trek")
 
+    def __repr__(self):
+        return f"<User id={self.id}, name={self.name}, location={self.location}>"
 
 class Booking(db.Model):
     __tablename__ = "bookings"
