@@ -1,6 +1,6 @@
 <template>
-  <div class="trek-container">
-    <table class="trek-table">
+  <div>
+    <table>
       <thead>
         <tr>
           <th>ID</th>
@@ -22,7 +22,7 @@
           <td>{{ trek.slots }}</td>
           <td>{{ trek.status }}</td>
 
-          <td class="actions">
+          <td>
             <button @click="$emit('edit', trek.id)">
               EDIT
             </button>

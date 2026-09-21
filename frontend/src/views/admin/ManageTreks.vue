@@ -1,19 +1,22 @@
 <template>
     <h1>Manage Treks</h1>
-    <span><button @click="">Add New Trek</button></span>
+   
 
     <DataTable
     :treks="treks"
-    @edit="editTreks"
-    @delete="deleteTreks"
+    @edit="editTrek"
+    @delete="deleteTrek"
     />
+
+    <button @click="createTrek">Add New Trek</button>
 </template>
 
 <script setup>
-import DataTable from '@/components/admin/DataTable.vue';
+import DataTable from '@/components/admin/TrekTable.vue';
 import { ref, onMounted } from 'vue';
+import { useRouter } from "vue-router";
 
-
+const router = useRouter();
 const treks = ref([]);
 
 async function loadTreks() {
@@ -26,11 +29,11 @@ async function loadTreks() {
     console.log(treks.value);
 };
 
-function editTreks(id) {
+function editTrek(id) {
     console.log(id);
 }
 
-async function deleteTreks(id) {
+async function deleteTrek(id) {
 
     id = Number(id);
 
@@ -48,6 +51,11 @@ async function deleteTreks(id) {
         
 
 };
+
+function createTrek() {
+    console.log("working...")
+    router.push({ name: "CreateTrek" })
+}
 
 onMounted(loadTreks);
 </script>

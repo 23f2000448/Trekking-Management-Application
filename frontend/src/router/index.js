@@ -24,6 +24,7 @@ const routes = [
     name: 'Trekker',
     children: [
       {
+        name: 'TrekkerHome',
         path: '',
         redirect: '/trekker/dashboard',
       },
@@ -41,6 +42,7 @@ const routes = [
     name: 'Admin',
     children: [
       {
+        name: 'AdminHome',
         path: '',
         redirect: '/admin/dashboard',
       },
@@ -52,8 +54,14 @@ const routes = [
       {
         path: 'manage/treks',
         name: 'ManageTreks',
-        component: () => import('@/views/admin/ManageTreks.vue')
-      }
+        component: () => import('@/views/admin/ManageTreks.vue'),
+      },
+      {
+        path: 'manage/treks/create',
+        name: 'CreateTrek',
+        component: () => import('@/views/admin/CreateTreks.vue'),
+      },
+
     ],
   },
 
@@ -63,6 +71,7 @@ const routes = [
     name: 'Staff',
     children: [
       {
+        name: 'StaffHome',
         path: '',
         redirect: '/staff/dashboard',
       },
