@@ -54,14 +54,18 @@ const routes = [
       {
         path: 'manage/treks',
         name: 'ManageTreks',
-        component: () => import('@/views/admin/ManageTreks.vue'),
+        component: () => import('@/views/admin/treks/ManageTreks.vue'),
       },
       {
         path: 'manage/treks/create',
         name: 'CreateTrek',
-        component: () => import('@/views/admin/CreateTreks.vue'),
+        component: () => import('@/views/admin/treks/TrekForm.vue'),
       },
-
+      {
+        path: 'manage/treks/:id/edit',
+        name: 'EditTrek',
+        component: () => import('@/views/admin/treks/TrekForm.vue')
+      },
     ],
   },
 
