@@ -118,19 +118,11 @@ class Staff(db.Model):
         unique=True
     )
 
-    name = db.Column(db.String(200), nullable=False)
-
     contact = db.Column(db.String(15), nullable=True)
 
     experience = db.Column(db.String(100), nullable=True)
 
     specialization = db.Column(db.String(100), nullable=True)
-
-    status = db.Column(
-        db.Enum(UserStatus),
-        nullable=False,
-        default=UserStatus.ACTIVE
-    )
 
     user           = db.relationship("User",  back_populates="staff_profile")
     assigned_treks = db.relationship("Trek",  back_populates="staff")

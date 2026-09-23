@@ -66,6 +66,21 @@ const routes = [
         name: 'EditTrek',
         component: () => import('@/views/admin/treks/TrekForm.vue')
       },
+      {
+        path: 'manage/staff',
+        name: 'ManageStaff',
+        component: () => import('@/views/admin/staff/ManageStaff.vue')
+      },
+      {
+        path: 'manage/staff/create',
+        name: 'CreateStaff',
+        component: () => import('@/views/admin/staff/StaffForm.vue'),
+      },
+      {
+        path: 'manage/staff/:id/edit',
+        name: 'EditStaff',
+        component: () => import('@/views/admin/staff/StaffForm.vue')
+      },
     ],
   },
 

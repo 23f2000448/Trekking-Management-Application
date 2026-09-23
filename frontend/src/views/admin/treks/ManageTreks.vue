@@ -2,7 +2,7 @@
     <h1>Manage Treks</h1>
    
 
-    <DataTable
+    <TrekTable
     :treks="treks"
     @edit="editTrek"
     @delete="deleteTrek"
@@ -12,7 +12,7 @@
 </template>
 
 <script setup>
-import DataTable from '@/components/admin/TrekTable.vue';
+import TrekTable from '@/components/admin/TrekTable.vue';
 import { ref, onMounted } from 'vue';
 import { useRouter } from "vue-router";
 

@@ -1,6 +1,7 @@
 from flask import Blueprint, request, jsonify
-from models import db, Trek, Trekker, Staff, Booking, User, TrekDifficulty, TrekStatus
+from models import db, Trek, Trekker, Staff, Booking, User, TrekDifficulty, TrekStatus, UserRole
 from datetime import date
+from werkzeug.security import generate_password_hash
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 
@@ -23,17 +24,19 @@ def dashboard():
 def manage_treks():
     treks = Trek.query.all()
 
-    return jsonify([
-        {
+    result = []
+
+    for trek in treks:
+
+        result.append({
             "id": trek.id,
             "name": trek.name,
             "location": trek.location,
             "difficulty": trek.difficulty.value,
             "status":trek.status.value,
             "slots":trek.slots,
-        }
-        for trek in treks
-    ]), 200
+        })
+    return jsonify(result),200
 
 @admin_bp.route("/treks/<int:id>", methods=["DELETE"])
 def delete_treks(id):
@@ -134,3 +137,118 @@ def get_trek(id):
         "startDate": trek.start_date.isoformat(),
         "endDate": trek.end_date.isoformat(),
     }), 200
+
+
+@admin_bp.route("/staff")
+def get_staff():
+
+    staff_list = Staff.query.all()
+
+    result = []
+
+    for staff in staff_list:
+        result.append({
+            "id": staff.id,
+            "name": staff.user.name,
+            "email": staff.user.email,
+            "experience": staff.experience,
+            "specialization": staff.specialization,
+            "contact": staff.contact,
+            "status":staff.user.status.value,
+        })
+
+    return jsonify(result)
+
+
+@admin_bp.route("/staff", methods=["POST"])
+def add_staff():
+
+    data = request.get_json()
+
+    name = data.get("name", "")
+    email = data.get("email", "")
+    password = generate_password_hash(data.get("password", ""))
+    experience = data.get("experience", "")
+    specialization = data.get("specialization", "")
+    contact = data.get("contact", "")
+
+    user = User(
+        name=name,
+        email=email,
+        password_hash=password,
+        role=UserRole("staff"),
+    )
+
+    db.session.add(user)
+    db.session.flush()
+
+    staff = Staff(
+        user_id=user.id,
+        contact=contact,
+        experience=experience,
+        specialization=specialization,
+    )
+
+    db.session.add(staff)
+    db.session.commit()
+
+    return {"message": "Staff added successfully"}, 201
+
+
+@admin_bp.route("/staff/<int:id>", methods=["GET"])
+def get_staff_detail(id):
+
+    staff = db.session.get(Staff, id)
+
+    if not staff:
+        return jsonify({"message": "Staff not found"}), 404
+
+    return jsonify({
+        "id": staff.id,
+        "name": staff.user.name,
+        "email": staff.user.email,
+        "experience": staff.experience,
+        "specialization": staff.specialization,
+        "contact": staff.contact,
+    }), 200
+
+
+@admin_bp.route("/staff/<int:id>", methods=["PUT"])
+def update_staff(id):
+
+    staff = db.session.get(Staff, id)
+
+    if not staff:
+        return jsonify({"message": "Staff not found"}), 404
+
+    data = request.get_json()
+
+    staff.user.name = data.get("name", staff.user.name)
+    staff.user.email = data.get("email", staff.user.email)
+    staff.experience = data.get("experience", staff.experience)
+    staff.specialization = data.get(
+        "specialization",
+        staff.specialization
+    )
+    staff.contact = data.get("contact", staff.contact)
+
+    if data.get("password"):
+        staff.user.password_hash = generate_password_hash(data["password"])
+
+    db.session.commit()
+
+    return jsonify({
+        "message": "Staff updated successfully"
+    }), 200
+
+@admin_bp.route("/staff/<int:id>", methods=["DELETE"])
+def delete_staff(id):
+
+    staff = db.session.get(Staff, id)
+
+    if not staff:
+        return {"message": "Staff not found"}, 404
+
+    db.session.delete(staff)
+    db.session.commit()
+    return {"message": "Staff deleted successfully"}, 200

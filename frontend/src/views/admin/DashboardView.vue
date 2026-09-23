@@ -47,6 +47,8 @@ onMounted(loadDashboard);
 
 <template>
   <a href="/admin/manage/treks">Manage Treks</a>
+  <br>
+  <a href="/admin/manage/staff">Manage Staff</a>
   <div>
     <h1>Admin Dashboard</h1>
     
