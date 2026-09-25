@@ -8,7 +8,6 @@
     const password = ref("");
     
     async function login() {
-        console.log("Logging in...")
 
         const response = await fetch("/api/auth/login", {
             method: "POST",
@@ -23,16 +22,14 @@
 
         const data = await response.json();
 
-        console.log(response)
-        console.log(data)
-
         if (response.ok) {
             const role = data.user.role;
 
             router.push(`/${role}/dashboard`)
         };
 
-    }
+    };
+    
 </script>
 
 <template>

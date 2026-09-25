@@ -12,54 +12,49 @@
 </template>
 
 <script setup>
-import TrekTable from '@/components/admin/TrekTable.vue';
-import { ref, onMounted } from 'vue';
-import { useRouter } from "vue-router";
+    import TrekTable from '@/components/admin/TrekTable.vue';
+    import { ref, onMounted } from 'vue';
+    import { useRouter } from "vue-router";
 
-const router = useRouter();
-const treks = ref([]);
+    const router = useRouter();
+    const treks = ref([]);
 
-async function loadTreks() {
-    const response = await fetch("/api/admin/treks");
-    
-    if (response.ok) {
-        treks.value = await response.json();
-    }
-
-    console.log(treks.value);
-};
-
-function editTrek(id) {
-    router.push({
-        name: "EditTrek",
-        params: { id }
-    })
-    console.log(id);
-}
-
-async function deleteTrek(id) {
-
-    id = Number(id);
-
-    console.log("ID received by parent:", id);
-    const response = await fetch(`/api/admin/treks/${id}`, {
-        method: "DELETE",
-    });
-
-    const data = await response.json();
-    console.log(data);
-
-    if (response.ok) {
-        treks.value = treks.value.filter(trek => trek.id !== id);
-    };
+    async function loadTreks() {
+        const response = await fetch("/api/admin/treks");
         
+        if (response.ok) {
+            treks.value = await response.json();
+        }
 
-};
+    };
 
-function createTrek() {
-    console.log("working...")
-    router.push({ name: "CreateTrek" })
-}
+    function editTrek(id) {
+        router.push({
+            name: "EditTrek",
+            params: { id }
+        })
+    };
+
+    async function deleteTrek(id) {
+
+        id = Number(id);
+
+        const response = await fetch(`/api/admin/treks/${id}`, {
+            method: "DELETE",
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            treks.value = treks.value.filter(trek => trek.id !== id);
+        };
+            
+
+    };
+
+    function createTrek() {
+        router.push({ name: "CreateTrek" })
+    }
 
 onMounted(loadTreks);
 </script>

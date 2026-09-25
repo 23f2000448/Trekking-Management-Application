@@ -77,9 +77,7 @@ async function getTrek() {
     const result = await response.json();
 
     Object.assign(data, result);
-    console.log(result.difficulty);
-    console.log(data.difficulty);
-}
+};
 
 async function saveTrek() {
 
@@ -108,13 +106,8 @@ async function saveTrek() {
 
     const result = await response.json();
 
-    if (response.ok) {
-        console.log(result.message);
+    if (response.ok)
         router.push({ name: "ManageTreks" });
-    } else {
-        console.error(result.message);
-    }
-}
 
 onMounted(function () {
 

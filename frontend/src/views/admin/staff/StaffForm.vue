@@ -14,7 +14,7 @@
         <br><br>
 
         <label for="password">Password: </label>
-        <input id="password" v-model="data.password">
+        <input id="password" v-model="data.password" type="password">
 
         <br><br>
 
@@ -97,12 +97,8 @@ async function saveStaff() {
 
     const result = await response.json();
 
-    if (response.ok) {
-        console.log(result.message);
+    if (response.ok)
         router.push({ name: "ManageStaff" });
-    } else {
-        console.error(result.message);
-    }
 }
 
 onMounted(function () {
