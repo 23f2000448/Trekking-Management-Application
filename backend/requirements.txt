@@ -3,3 +3,4 @@ flask-sqlalchemy>=3.1
 flask-security-too>=5.5
 flask-jwt-extended>=4.6
 werkzeug>=3.0
+python-dotenv>=1.0
