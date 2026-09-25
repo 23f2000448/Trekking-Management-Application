@@ -38,46 +38,75 @@ def manage_treks():
         })
     return jsonify(result),200
 
+
 @admin_bp.route("/treks/<int:id>", methods=["DELETE"])
 def delete_treks(id):
 
     trek = db.session.get(Trek, id)
 
     if not trek:
-        return {"message": "Trek not found"}, 404
+        return jsonify({"error": "Trek not found"}), 404
 
     db.session.delete(trek)
     db.session.commit()
-    return {"message": "Trek deleted successfully"}, 200
+    return jsonify({"message": "Trek deleted successfully"}), 200
 
 
 @admin_bp.route("/treks", methods=["POST"])
 def create_treks():
-
     data = request.get_json(silent=True)
 
-    name = data.get("name", "")
-    location = data.get("location", "")
-    difficulty = TrekDifficulty(data.get("difficulty", "easy"))
-    duration = data.get("duration", "")
-    slots = int(data.get("slots", ""))
-    startDate = date.fromisoformat(data.get("startDate", ""))
-    endDate = date.fromisoformat(data.get("endDate", ""))
+    if not data:
+        return jsonify({"error": "Request body must be JSON."}), 400
+
+    name = (data.get("name") or "").strip()
+    location = (data.get("location") or "").strip()
+    difficulty_raw = (data.get("difficulty") or "").strip()
+    duration_raw = data.get("duration")
+    slots_raw = data.get("slots")
+    start_date_raw = data.get("startDate")
+    end_date_raw = data.get("endDate")
+
+    if not name or not location or not difficulty_raw:
+        return jsonify({"error": "Name, location, and difficulty are required."}), 400
+
+    if slots_raw is None or duration_raw is None:
+        return jsonify({"error": "Slots and duration are required."}), 400
+
+    if not start_date_raw or not end_date_raw:
+        return jsonify({"error": "Start date and end date are required."}), 400
+
+    try:
+        slots = int(slots_raw)
+        duration = int(duration_raw)
+    except (ValueError, TypeError):
+        return jsonify({"error": "Slots and duration must be integers."}), 400
+
+    try:
+        start_date = date.fromisoformat(start_date_raw)
+        end_date = date.fromisoformat(end_date_raw)
+    except (ValueError, TypeError):
+        return jsonify({"error": "Dates must be in YYYY-MM-DD format."}), 400
+
+    try:
+        difficulty = TrekDifficulty(difficulty_raw)
+    except ValueError:
+        return jsonify({"error": f"Invalid difficulty. Choose from: {[d.value for d in TrekDifficulty]}"}), 400
 
     trek = Trek(
-    name=name,
-    location=location,
-    difficulty=difficulty,
-    duration=duration,
-    slots=slots,
-    start_date=startDate,
-    end_date=endDate
+        name=name,
+        location=location,
+        difficulty=difficulty,
+        duration=duration,
+        slots=slots,
+        start_date=start_date,
+        end_date=end_date,
     )
-    
+
     db.session.add(trek)
     db.session.commit()
 
-    return {"message": "Trek created successfully"}, 201
+    return jsonify({"message": "Trek created successfully."}), 201
 
 
 @admin_bp.route("/treks/<int:id>", methods=["PUT"])
@@ -86,10 +115,7 @@ def update_trek(id):
     trek = db.session.get(Trek, id)
 
     if not trek:
-        return jsonify({
-            "success": False,
-            "message": "Trek not found"
-        }), 404
+        return jsonify({"error": "Trek not found"}), 404
 
     data = request.get_json(silent=True)
 
@@ -112,10 +138,7 @@ def update_trek(id):
 
     db.session.commit()
 
-    return jsonify({
-        "success": True,
-        "message": "Trek updated successfully"
-    }), 200
+    return jsonify({"message": "Trek updated successfully"}), 200
 
 
 @admin_bp.route("/treks/<int:id>", methods=["GET"])
@@ -124,7 +147,7 @@ def get_trek(id):
     trek = db.session.get(Trek, id)
 
     if not trek:
-        return jsonify({"message": "Trek not found"}), 404
+        return jsonify({"error": "Trek not found"}), 404
 
     return jsonify({
         "id": trek.id,
@@ -157,25 +180,34 @@ def get_staff():
             "status":staff.user.status.value,
         })
 
-    return jsonify(result)
+    return jsonify(result), 200
 
 
 @admin_bp.route("/staff", methods=["POST"])
 def add_staff():
+    data = request.get_json(silent=True)
 
-    data = request.get_json()
+    if not data:
+        return jsonify({"error": "Request body must be JSON."}), 400
 
-    name = data.get("name", "")
-    email = data.get("email", "")
-    password = generate_password_hash(data.get("password", ""))
-    experience = data.get("experience", "")
-    specialization = data.get("specialization", "")
-    contact = data.get("contact", "")
+    name = (data.get("name") or "").strip()
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+    experience = (data.get("experience") or "").strip()
+    specialization = (data.get("specialization") or "").strip()
+    contact = (data.get("contact") or "").strip()
+
+    if not name or not email or not password:
+        return jsonify({"error": "Name, email, and password are required."}), 400
+
+    existing = User.query.filter_by(email=email).first()
+    if existing:
+        return jsonify({"error": "A user with this email already exists."}), 409
 
     user = User(
         name=name,
         email=email,
-        password_hash=password,
+        password_hash=generate_password_hash(password),
         role=UserRole("staff"),
     )
 
@@ -192,7 +224,7 @@ def add_staff():
     db.session.add(staff)
     db.session.commit()
 
-    return {"message": "Staff added successfully"}, 201
+    return jsonify({"message": "Staff added successfully."}), 201
 
 
 @admin_bp.route("/staff/<int:id>", methods=["GET"])
@@ -201,8 +233,8 @@ def get_staff_detail(id):
     staff = db.session.get(Staff, id)
 
     if not staff:
-        return jsonify({"message": "Staff not found"}), 404
-
+        return jsonify({"error": "Staff not found"}), 404
+    
     return jsonify({
         "id": staff.id,
         "name": staff.user.name,
@@ -219,7 +251,7 @@ def update_staff(id):
     staff = db.session.get(Staff, id)
 
     if not staff:
-        return jsonify({"message": "Staff not found"}), 404
+        return jsonify({"error": "Staff not found"}), 404
 
     data = request.get_json()
 
@@ -247,8 +279,8 @@ def delete_staff(id):
     staff = db.session.get(Staff, id)
 
     if not staff:
-        return {"message": "Staff not found"}, 404
-
+        return jsonify({"error": "Staff not found"}), 404
+        
     db.session.delete(staff)
     db.session.commit()
-    return {"message": "Staff deleted successfully"}, 200
+    return jsonify({"message": "Staff deleted successfully"}), 200
