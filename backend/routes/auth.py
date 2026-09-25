@@ -15,7 +15,7 @@ def register_trekker():
             "error": "Request body must be JSON."
         }), 400
 
-    name = (data.get("name") or "").strip().lower()
+    name = (data.get("name") or "").strip()
     email = (data.get("email") or "").strip().lower()
     password = data.get("password")
 

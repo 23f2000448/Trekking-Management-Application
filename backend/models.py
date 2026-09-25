@@ -99,8 +99,6 @@ class Trekker(db.Model):
         unique=True
     )
 
-    name = db.Column(db.String(200), nullable=False)
-
     contact = db.Column(db.String(15), nullable=True)
 
     user = db.relationship("User", back_populates="trekker_profile")
