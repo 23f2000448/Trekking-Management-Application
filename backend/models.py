@@ -86,6 +86,8 @@ class User(db.Model, UserMixin):
     staff_profile   = db.relationship("Staff",   back_populates="user", uselist=False)
     bookings        = db.relationship("Booking",  back_populates="user")
 
+    def __repr__(self):
+        return f"<User id={self.id} email={self.email} role={self.role.value}>"
 
 class Trekker(db.Model):
     __tablename__ = "trekkers"
@@ -175,7 +177,7 @@ class Trek(db.Model):
     bookings = db.relationship("Booking", back_populates="trek")
 
     def __repr__(self):
-        return f"<User id={self.id}, name={self.name}, location={self.location}>"
+        return f"<Trek id={self.id} name={self.name}>"
 
 class Booking(db.Model):
     __tablename__ = "bookings"
