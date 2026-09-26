@@ -15,12 +15,13 @@
     import TrekTable from '@/components/admin/TrekTable.vue';
     import { ref, onMounted } from 'vue';
     import { useRouter } from "vue-router";
+    import { apiFetch } from '@/services/api.js';
 
     const router = useRouter();
     const treks = ref([]);
 
     async function loadTreks() {
-        const response = await fetch("/api/admin/treks");
+        const response = await apiFetch("/api/admin/treks");
         
         if (response.ok) {
             treks.value = await response.json();
@@ -39,7 +40,7 @@
 
         id = Number(id);
 
-        const response = await fetch(`/api/admin/treks/${id}`, {
+        const response = await apiFetch(`/api/admin/treks/${id}`, {
             method: "DELETE",
         });
 

@@ -47,6 +47,7 @@
 <script setup>
 import { reactive, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { apiFetch } from '@/services/api.js';
 
 const router = useRouter();
 const route = useRoute();
@@ -67,12 +68,12 @@ const isEdit = computed(function () {
 
 async function getTrek() {
 
-    const response = await fetch(`/api/admin/treks/${route.params.id}`);
+    const response = await apiFetch(`/api/admin/treks/${route.params.id}`);
 
     if (!response.ok) {
         console.error("Failed to fetch trek");
         return;
-    }
+    };
 
     const result = await response.json();
 
@@ -85,7 +86,7 @@ async function saveTrek() {
 
     if (isEdit.value) {
 
-        response = await fetch(`/api/admin/treks/${route.params.id}`, {
+        response = await apiFetch(`/api/admin/treks/${route.params.id}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
@@ -95,19 +96,20 @@ async function saveTrek() {
 
     } else {
 
-        response = await fetch("/api/admin/treks", {
+        response = await apiFetch("/api/admin/treks", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify(data)
         });
-    }
+    };
 
     const result = await response.json();
 
     if (response.ok)
         router.push({ name: "ManageTreks" });
+};
 
 onMounted(function () {
 

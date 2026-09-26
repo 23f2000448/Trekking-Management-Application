@@ -39,6 +39,7 @@
 <script setup>
 import { reactive, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { apiFetch } from '@/services/api.js';
 
 const router = useRouter();
 const route = useRoute();
@@ -58,17 +59,17 @@ const isEdit = computed(function () {
 
 async function getStaff() {
 
-    const response = await fetch(`/api/admin/staff/${route.params.id}`);
+    const response = await apiFetch(`/api/admin/staff/${route.params.id}`);
 
     if (!response.ok) {
         console.error("Failed to fetch staff detail.");
         return;
-    }
+    };
 
     const result = await response.json();
 
     Object.assign(data, result);
-}
+};
 
 async function saveStaff() {
 
@@ -76,7 +77,7 @@ async function saveStaff() {
 
     if (isEdit.value) {
 
-        response = await fetch(`/api/admin/staff/${route.params.id}`, {
+        response = await apiFetch(`/api/admin/staff/${route.params.id}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
@@ -86,26 +87,26 @@ async function saveStaff() {
 
     } else {
 
-        response = await fetch("/api/admin/staff", {
+        response = await apiFetch("/api/admin/staff", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify(data)
         });
-    }
+    };
 
     const result = await response.json();
 
     if (response.ok)
         router.push({ name: "ManageStaff" });
-}
+};
 
 onMounted(function () {
 
     if (isEdit.value) {
         getStaff();
-    }
+    };
 
 });
 </script>

@@ -15,12 +15,13 @@
     import StaffTable from '@/components/admin/StaffTable.vue';
     import { ref, onMounted } from 'vue';
     import { useRouter } from 'vue-router';
+    import { apiFetch } from '@/services/api.js';
 
     const router = useRouter();
     const staff = ref([]);
 
     async function loadStaff() {
-        const response = await fetch("/api/admin/staff")
+        const response = await apiFetch("/api/admin/staff")
 
         if (response.ok) staff.value = await response.json();
     };
@@ -41,7 +42,7 @@
 
         id = Number(id);
 
-        const response = await fetch(`/api/admin/staff/${id}`, {
+        const response = await apiFetch(`/api/admin/staff/${id}`, {
             method: "DELETE",
         });
 

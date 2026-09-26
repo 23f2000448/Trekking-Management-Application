@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from "vue";
+import { apiFetch } from '@/services/api.js';
 import StatCard from "@/components/admin/StatCard.vue";
 
 const dashboard = ref({
@@ -34,12 +35,12 @@ const stats = [
 ];
 
 async function loadDashboard() {
-  const response = await fetch("/api/admin/dashboard");
+  const response = await apiFetch("/api/admin/dashboard");
 
   if (response.ok) {
     dashboard.value = await response.json();
-  }
-}
+  };
+};
 
 onMounted(loadDashboard);
 </script>

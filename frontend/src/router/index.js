@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { authStore } from '@/store/auth.js'
 
 const routes = [
   {
@@ -22,12 +23,9 @@ const routes = [
   {
     path: '/trekker',
     name: 'Trekker',
+    meta: { requiresAuth: true, role: 'trekker' },
     children: [
-      {
-        name: 'TrekkerHome',
-        path: '',
-        redirect: '/trekker/dashboard',
-      },
+      { name: 'TrekkerHome', path: '', redirect: '/trekker/dashboard' },
       {
         path: 'dashboard',
         name: 'TrekkerDashboard',
@@ -40,12 +38,9 @@ const routes = [
   {
     path: '/admin',
     name: 'Admin',
+    meta: { requiresAuth: true, role: 'admin' },
     children: [
-      {
-        name: 'AdminHome',
-        path: '',
-        redirect: '/admin/dashboard',
-      },
+      { name: 'AdminHome', path: '', redirect: '/admin/dashboard' },
       {
         path: 'dashboard',
         name: 'AdminDashboard',
@@ -64,12 +59,12 @@ const routes = [
       {
         path: 'manage/treks/:id/edit',
         name: 'EditTrek',
-        component: () => import('@/views/admin/treks/TrekForm.vue')
+        component: () => import('@/views/admin/treks/TrekForm.vue'),
       },
       {
         path: 'manage/staff',
         name: 'ManageStaff',
-        component: () => import('@/views/admin/staff/ManageStaff.vue')
+        component: () => import('@/views/admin/staff/ManageStaff.vue'),
       },
       {
         path: 'manage/staff/create',
@@ -79,7 +74,7 @@ const routes = [
       {
         path: 'manage/staff/:id/edit',
         name: 'EditStaff',
-        component: () => import('@/views/admin/staff/StaffForm.vue')
+        component: () => import('@/views/admin/staff/StaffForm.vue'),
       },
     ],
   },
@@ -88,12 +83,9 @@ const routes = [
   {
     path: '/staff',
     name: 'Staff',
+    meta: { requiresAuth: true, role: 'staff' },
     children: [
-      {
-        name: 'StaffHome',
-        path: '',
-        redirect: '/staff/dashboard',
-      },
+      { name: 'StaffHome', path: '', redirect: '/staff/dashboard' },
       {
         path: 'dashboard',
         name: 'StaffDashboard',
@@ -106,6 +98,23 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+})
+
+router.beforeEach((to) => {
+  const requiresAuth = to.matched.some((record) => record.meta.requiresAuth)
+
+  if (!requiresAuth) return true
+
+  if (!authStore.isAuthenticated.value) {
+    return { name: 'Login' }
+  }
+
+  const requiredRole = to.matched.find((record) => record.meta.role)?.meta.role
+  if (requiredRole && authStore.role.value !== requiredRole) {
+    return { name: 'Login' }
+  }
+
+  return true
 })
 
 export default router
