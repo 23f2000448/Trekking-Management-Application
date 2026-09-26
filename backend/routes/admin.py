@@ -101,6 +101,9 @@ def create_treks():
     except (ValueError, TypeError):
         return jsonify({"error": "Dates must be in YYYY-MM-DD format."}), 400
 
+    if end_date <= start_date:
+        return jsonify({"error": "End date must be after start date."}), 400
+
     try:
         difficulty = TrekDifficulty(difficulty_raw)
     except ValueError:
@@ -132,6 +135,8 @@ def update_trek(id):
         return jsonify({"error": "Trek not found"}), 404
 
     data = request.get_json(silent=True)
+    if not data:
+        return jsonify({"error": "Request body must be JSON."}), 400
 
     trek.name = data.get("name", trek.name)
     trek.location = data.get("location", trek.location)
@@ -265,6 +270,8 @@ def update_staff(id):
         return jsonify({"error": "Staff not found"}), 404
 
     data = request.get_json()
+    if not data:
+        return jsonify({"error": "Request body must be JSON."}), 400
 
     staff.user.name = data.get("name", staff.user.name)
     staff.user.email = data.get("email", staff.user.email)
