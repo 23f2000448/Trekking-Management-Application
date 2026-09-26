@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify
 from models import db, Trek, Trekker, Staff, Booking, User, TrekDifficulty, TrekStatus, UserRole
 from datetime import date
 from werkzeug.security import generate_password_hash
+from utils.decorators import admin_required
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 
@@ -16,11 +17,13 @@ def get_dashboard_stats():
     }
 
 @admin_bp.route("/dashboard")
+@admin_required
 def dashboard():
     return jsonify(get_dashboard_stats()), 200
 
 
 @admin_bp.route("/treks")
+@admin_required
 def manage_treks():
     treks = Trek.query.all()
 
@@ -40,6 +43,7 @@ def manage_treks():
 
 
 @admin_bp.route("/treks/<int:id>", methods=["DELETE"])
+@admin_required
 def delete_treks(id):
 
     trek = db.session.get(Trek, id)
@@ -53,6 +57,7 @@ def delete_treks(id):
 
 
 @admin_bp.route("/treks", methods=["POST"])
+@admin_required
 def create_treks():
     data = request.get_json(silent=True)
 
@@ -110,6 +115,7 @@ def create_treks():
 
 
 @admin_bp.route("/treks/<int:id>", methods=["PUT"])
+@admin_required
 def update_trek(id):
 
     trek = db.session.get(Trek, id)
@@ -142,6 +148,7 @@ def update_trek(id):
 
 
 @admin_bp.route("/treks/<int:id>", methods=["GET"])
+@admin_required
 def get_trek(id):
 
     trek = db.session.get(Trek, id)
@@ -163,6 +170,7 @@ def get_trek(id):
 
 
 @admin_bp.route("/staff")
+@admin_required
 def get_staff():
 
     staff_list = Staff.query.all()
@@ -184,6 +192,7 @@ def get_staff():
 
 
 @admin_bp.route("/staff", methods=["POST"])
+@admin_required
 def add_staff():
     data = request.get_json(silent=True)
 
@@ -228,6 +237,7 @@ def add_staff():
 
 
 @admin_bp.route("/staff/<int:id>", methods=["GET"])
+@admin_required
 def get_staff_detail(id):
 
     staff = db.session.get(Staff, id)
@@ -246,6 +256,7 @@ def get_staff_detail(id):
 
 
 @admin_bp.route("/staff/<int:id>", methods=["PUT"])
+@admin_required
 def update_staff(id):
 
     staff = db.session.get(Staff, id)
@@ -274,6 +285,7 @@ def update_staff(id):
     }), 200
 
 @admin_bp.route("/staff/<int:id>", methods=["DELETE"])
+@admin_required
 def delete_staff(id):
 
     staff = db.session.get(Staff, id)
