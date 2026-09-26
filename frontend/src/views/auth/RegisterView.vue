@@ -8,31 +8,41 @@ const name = ref("");
 const email = ref("");
 const password = ref("");
 const confirmPassword = ref("");
+const error = ref("");
 
 async function register() {
+    error.value = "";
+
     if (password.value !== confirmPassword.value) {
-        alert("Passwords do not match!");
+        error.value = "Passwords do not match!";
         return;
-    }
+    };
 
-    const response = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            name: name.value,
-            email: email.value,
-            password: password.value
-        })
-    });
+    try {
+        const response = await fetch("/api/auth/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: name.value,
+                email: email.value,
+                password: password.value
+            })
+        });
 
-    const data = await response.json();
+        const data = await response.json();
 
-    if (response.ok) {
+        if (!response.ok) {
+            error.value = data.error || "Registration failed. Please try again.";
+            return;
+        };
+
         router.push({ name: "Login" });
-    }
-}
+    } catch (err) {
+        error.value = "Something went wrong. Please try again.";
+    };
+};
 </script>
 
 <template>
@@ -82,6 +92,10 @@ async function register() {
         >
 
         <br><br>
+
+        <p v-if="error" style="color: red;">
+            {{ error }}
+        </p>
 
         <button type="submit">Register</button>
     </form>
