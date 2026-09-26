@@ -1,7 +1,9 @@
 import { ref, computed } from 'vue'
 
-const token = ref(null);
-const user = ref(null);
+const token = ref(localStorage.getItem('tokenValue'))
+const user = ref(
+  JSON.parse(localStorage.getItem('userData')) || null
+)
 
 export const authStore = {
   token: token,
@@ -22,10 +24,16 @@ export const authStore = {
   login: function (tokenValue, userData) {
     token.value = tokenValue
     user.value = userData
+
+    localStorage.setItem('tokenValue', tokenValue)
+    localStorage.setItem('userData', JSON.stringify(userData))
   },
 
   logout: function () {
     token.value = null
     user.value = null
+
+    localStorage.removeItem('tokenValue')
+    localStorage.removeItem('userData')
   },
-};
+}
