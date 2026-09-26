@@ -88,9 +88,6 @@ async function saveTrek() {
 
         response = await apiFetch(`/api/admin/treks/${route.params.id}`, {
             method: "PUT",
-            headers: {
-                "Content-Type": "application/json"
-            },
             body: JSON.stringify(data)
         });
 
@@ -98,9 +95,6 @@ async function saveTrek() {
 
         response = await apiFetch("/api/admin/treks", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
             body: JSON.stringify(data)
         });
     };

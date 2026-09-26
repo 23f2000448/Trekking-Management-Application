@@ -79,9 +79,6 @@ async function saveStaff() {
 
         response = await apiFetch(`/api/admin/staff/${route.params.id}`, {
             method: "PUT",
-            headers: {
-                "Content-Type": "application/json"
-            },
             body: JSON.stringify(data)
         });
 
