@@ -22,7 +22,7 @@ def dashboard():
     return jsonify(get_dashboard_stats()), 200
 
 
-@admin_bp.route("/treks")
+@admin_bp.route("/treks", methods=["GET"])
 @admin_required
 def manage_treks():
     treks = Trek.query.all()
@@ -42,18 +42,26 @@ def manage_treks():
     return jsonify(result),200
 
 
-@admin_bp.route("/treks/<int:id>", methods=["DELETE"])
+@admin_bp.route("/treks/<int:id>", methods=["GET"])
 @admin_required
-def delete_treks(id):
+def get_trek(id):
 
     trek = db.session.get(Trek, id)
 
     if not trek:
         return jsonify({"error": "Trek not found"}), 404
 
-    db.session.delete(trek)
-    db.session.commit()
-    return jsonify({"message": "Trek deleted successfully"}), 200
+    return jsonify({
+        "id": trek.id,
+        "name": trek.name,
+        "location": trek.location,
+        "difficulty": trek.difficulty.value,
+        "status": trek.status.value,
+        "duration": trek.duration,
+        "slots": trek.slots,
+        "startDate": trek.start_date.isoformat(),
+        "endDate": trek.end_date.isoformat(),
+    }), 200
 
 
 @admin_bp.route("/treks", methods=["POST"])
@@ -147,29 +155,21 @@ def update_trek(id):
     return jsonify({"message": "Trek updated successfully"}), 200
 
 
-@admin_bp.route("/treks/<int:id>", methods=["GET"])
+@admin_bp.route("/treks/<int:id>", methods=["DELETE"])
 @admin_required
-def get_trek(id):
+def delete_treks(id):
 
     trek = db.session.get(Trek, id)
 
     if not trek:
         return jsonify({"error": "Trek not found"}), 404
 
-    return jsonify({
-        "id": trek.id,
-        "name": trek.name,
-        "location": trek.location,
-        "difficulty": trek.difficulty.value,
-        "status": trek.status.value,
-        "duration": trek.duration,
-        "slots": trek.slots,
-        "startDate": trek.start_date.isoformat(),
-        "endDate": trek.end_date.isoformat(),
-    }), 200
+    db.session.delete(trek)
+    db.session.commit()
+    return jsonify({"message": "Trek deleted successfully"}), 200
 
 
-@admin_bp.route("/staff")
+@admin_bp.route("/staff", methods=["GET"])
 @admin_required
 def get_staff():
 
@@ -189,6 +189,25 @@ def get_staff():
         })
 
     return jsonify(result), 200
+
+
+@admin_bp.route("/staff/<int:id>", methods=["GET"])
+@admin_required
+def get_staff_detail(id):
+
+    staff = db.session.get(Staff, id)
+
+    if not staff:
+        return jsonify({"error": "Staff not found"}), 404
+    
+    return jsonify({
+        "id": staff.id,
+        "name": staff.user.name,
+        "email": staff.user.email,
+        "experience": staff.experience,
+        "specialization": staff.specialization,
+        "contact": staff.contact,
+    }), 200
 
 
 @admin_bp.route("/staff", methods=["POST"])
@@ -234,25 +253,6 @@ def add_staff():
     db.session.commit()
 
     return jsonify({"message": "Staff added successfully."}), 201
-
-
-@admin_bp.route("/staff/<int:id>", methods=["GET"])
-@admin_required
-def get_staff_detail(id):
-
-    staff = db.session.get(Staff, id)
-
-    if not staff:
-        return jsonify({"error": "Staff not found"}), 404
-    
-    return jsonify({
-        "id": staff.id,
-        "name": staff.user.name,
-        "email": staff.user.email,
-        "experience": staff.experience,
-        "specialization": staff.specialization,
-        "contact": staff.contact,
-    }), 200
 
 
 @admin_bp.route("/staff/<int:id>", methods=["PUT"])
