@@ -46,62 +46,45 @@ async function register() {
 </script>
 
 <template>
-    <h1>This is registration page.</h1>
+  <div class="min-vh-100 d-flex align-items-center justify-content-center bg-light">
+    <div class="card shadow-sm" style="width: 420px;">
+      <div class="card-body p-4">
 
-    <form @submit.prevent="register">
-        <label for="name">Full Name:</label>
-        <input
-            type="text"
-            id="name"
-            v-model="name"
-            required
-            placeholder="John Doe"
-        >
+        <h4 class="card-title text-center mb-1">Create Account</h4>
+        <p class="text-center text-muted mb-4">Register as a Trekker</p>
 
-        <br><br>
+        <form @submit.prevent="register">
+          <div class="mb-3">
+            <label for="name" class="form-label">Full Name</label>
+            <input type="text" id="name" class="form-control" v-model="name" required placeholder="John Doe">
+          </div>
 
-        <label for="email">Email:</label>
-        <input
-            type="email"
-            id="email"
-            v-model="email"
-            required
-            placeholder="johndoe@gmail.com"
-        >
+          <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" id="email" class="form-control" v-model="email" required placeholder="you@example.com">
+          </div>
 
-        <br><br>
+          <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" id="password" class="form-control" v-model="password" required placeholder="Password">
+          </div>
 
-        <label for="password">Password:</label>
-        <input
-            type="password"
-            id="password"
-            v-model="password"
-            required
-            placeholder="Enter your password"
-        >
+          <div class="mb-3">
+            <label for="confirm-password" class="form-label">Confirm Password</label>
+            <input type="password" id="confirm-password" class="form-control" v-model="confirmPassword" required placeholder="Confirm Password">
+          </div>
 
-        <br><br>
+          <div v-if="error" class="alert alert-danger py-2">{{ error }}</div>
 
-        <label for="confirm-password">Confirm Password:</label>
-        <input
-            type="password"
-            id="confirm-password"
-            v-model="confirmPassword"
-            required
-            placeholder="Confirm your password"
-        >
+          <button type="submit" class="btn btn-primary w-100">Register</button>
+        </form>
 
-        <br><br>
-
-        <p v-if="error" style="color: red;">
-            {{ error }}
+        <p class="text-center text-muted small mt-3 mb-0">
+          Already have an account?
+          <RouterLink to="/login">Login here</RouterLink>
         </p>
 
-        <button type="submit">Register</button>
-    </form>
-
-    <p>
-        Already have an account?
-        <a href="/login">Login</a>
-    </p>
+      </div>
+    </div>
+  </div>
 </template>

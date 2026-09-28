@@ -30,20 +30,35 @@
 </script>
 
 <template>
-  <form @submit.prevent="login">
-    <h1>This is login page.</h1>
+  <div class="min-vh-100 d-flex align-items-center justify-content-center bg-light">
+    <div class="card shadow-sm" style="width: 420px;">
+      <div class="card-body p-4">
 
-    <label for="email">Email: </label>
-    <input type="email" v-model="email" id="email" required>
-    <br><br>
+        <h4 class="card-title text-center mb-1">Trekking Management</h4>
+        <p class="text-center text-muted mb-4">Login to your account</p>
 
-    <label for="password">Password: </label>
-    <input type="password" v-model="password" id="password" required>
-    <br><br>
+        <form @submit.prevent="login">
+          <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" id="email" class="form-control" v-model="email" required placeholder="you@example.com">
+          </div>
 
-    <p v-if="errorMessage" style="color: red;">{{ errorMessage }}</p>
+          <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" id="password" class="form-control" v-model="password" required placeholder="Password">
+          </div>
 
-    <button type="submit">Login</button>
-    <p>Don't have an account? <a href="/register">register</a></p>
-  </form>
+          <div v-if="errorMessage" class="alert alert-danger py-2">{{ errorMessage }}</div>
+
+          <button type="submit" class="btn btn-primary w-100">Login</button>
+        </form>
+
+        <p class="text-center text-muted small mt-3 mb-0">
+          Don't have an account?
+          <RouterLink to="/register">Register as Trekker</RouterLink>
+        </p>
+
+      </div>
+    </div>
+  </div>
 </template>
