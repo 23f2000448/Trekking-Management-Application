@@ -1,45 +1,71 @@
 <template>
-    <button @click="router.back()">Back to previous page</button>
+  <AppLayout>
 
-    <h1>{{ isEdit ? "Update Staff Details" : "Add New Staff" }}</h1>
+    <template #sidebar>
+      <li class="nav-item">
+        <RouterLink class="nav-link text-white" to="/admin/dashboard">Dashboard</RouterLink>
+      </li>
+      <li class="nav-item">
+        <RouterLink class="nav-link text-white" to="/admin/manage/treks">Treks</RouterLink>
+      </li>
+      <li class="nav-item">
+        <RouterLink class="nav-link text-white" to="/admin/manage/staff">Staff</RouterLink>
+      </li>
+    </template>
 
-    <form @submit.prevent="saveStaff">
+    <template #page-title>{{ isEdit ? 'Edit Staff' : 'Add Staff' }}</template>
 
-        <label for="name">Full Name: </label>
-        <input type="text" required id="name" v-model="data.name">
-        <br><br>
+    <div class="card shadow-sm mx-auto" style="max-width: 600px;">
+      <div class="card-body">
 
-        <label for="email">Email Address: </label>
-        <input type="email" required id="email" v-model="data.email">
-        <br><br>
+        <form @submit.prevent="saveStaff">
+          <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-control" v-model="data.name" required>
+          </div>
 
-        <label for="password">Password: </label>
-        <input id="password" v-model="data.password" type="password">
+          <div class="mb-3">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-control" v-model="data.email" required>
+          </div>
 
-        <br><br>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" v-model="data.password">
+          </div>
 
-        <label for="experience">Experience: </label>
-        <input type="text" required id="experience" v-model="data.experience">
-        <br><br>
+          <div class="mb-3">
+            <label class="form-label">Experience</label>
+            <input type="text" class="form-control" v-model="data.experience" required placeholder="e.g. 5 years">
+          </div>
 
-        <label for="specialization">Specialization: </label>
-        <input type="text" required id="specialization" v-model="data.specialization">
-        <br><br>
+          <div class="mb-3">
+            <label class="form-label">Specialization</label>
+            <input type="text" class="form-control" v-model="data.specialization" required placeholder="e.g. High Altitude, First Aid">
+          </div>
 
-        <label for="contact">Contact: </label>
-        <input type="tel" id="contact" v-model="data.contact">
+          <div class="mb-3">
+            <label class="form-label">Contact Number</label>
+            <input type="tel" class="form-control" v-model="data.contact">
+          </div>
 
-        <button type="submit">
-            {{ isEdit ? "Update" : "Add" }}
-        </button>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary" @click="router.back()">Cancel</button>
+            <button type="submit" class="btn btn-primary">{{ isEdit ? 'Update Staff' : 'Add Staff' }}</button>
+          </div>
+        </form>
 
-    </form>
+      </div>
+    </div>
+
+  </AppLayout>
 </template>
 
 <script setup>
 import { reactive, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { apiFetch } from '@/services/api.js';
+import AppLayout from '@/components/AppLayout.vue'
 
 const router = useRouter();
 const route = useRoute();
@@ -86,9 +112,6 @@ async function saveStaff() {
 
         response = await apiFetch("/api/admin/staff", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
             body: JSON.stringify(data)
         });
     };

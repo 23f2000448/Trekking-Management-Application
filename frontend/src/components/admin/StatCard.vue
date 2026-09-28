@@ -1,14 +1,12 @@
 <script setup>
-defineProps({
-  title: String,
-  value: Number
-})
-
+defineProps({ title: String, value: Number })
 </script>
 
 <template>
-  <div>
-    <h3>{{ title }}</h3>
-    <p>{{ value }}</p>
+  <div class="card shadow-sm text-center">
+    <div class="card-body">
+      <h3 class="fw-bold text-primary mb-1">{{ value }}</h3>
+      <p class="text-muted mb-0 small">{{ title }}</p>
+    </div>
   </div>
 </template>

@@ -1,14 +1,32 @@
 <template>
-    <h1>Manage Staff</h1>
-   
+  <AppLayout>
 
-    <StaffTable
-    :staff="staff"
-    @edit="editStaff"
-    @delete="deleteStaff"
-    />
-    <br><br>
-    <button @click="createStaff">Add New Staff</button>
+    <template #sidebar>
+      <li class="nav-item">
+        <RouterLink class="nav-link text-white" to="/admin/dashboard">Dashboard</RouterLink>
+      </li>
+      <li class="nav-item">
+        <RouterLink class="nav-link text-white" to="/admin/manage/treks">Treks</RouterLink>
+      </li>
+      <li class="nav-item">
+        <RouterLink class="nav-link text-white" to="/admin/manage/staff">Staff</RouterLink>
+      </li>
+    </template>
+
+    <template #page-title>Manage Staff</template>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0">All Staff</h5>
+      <button class="btn btn-primary btn-sm" @click="createStaff">+ Add Staff</button>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body p-0">
+        <StaffTable :staff="staff" @edit="editStaff" @delete="deleteStaff" />
+      </div>
+    </div>
+
+  </AppLayout>
 </template>
 
 <script setup>
@@ -16,6 +34,7 @@
     import { ref, onMounted } from 'vue';
     import { useRouter } from 'vue-router';
     import { apiFetch } from '@/services/api.js';
+    import AppLayout from '@/components/AppLayout.vue';
 
     const router = useRouter();
     const staff = ref([]);

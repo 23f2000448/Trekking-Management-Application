@@ -1,7 +1,7 @@
 <template>
-  <div>
-    <table>
-      <thead>
+  <div class="table-responsive">
+    <table class="table table-hover table-bordered align-middle mb-0">
+      <thead class="table-light">
         <tr>
           <th>ID</th>
           <th>Trek Name</th>
@@ -12,7 +12,6 @@
           <th>Actions</th>
         </tr>
       </thead>
-
       <tbody>
         <tr v-for="trek in treks" :key="trek.id">
           <td>{{ trek.id }}</td>
@@ -20,17 +19,16 @@
           <td>{{ trek.location }}</td>
           <td>{{ trek.difficulty }}</td>
           <td>{{ trek.slots }}</td>
-          <td>{{ trek.status }}</td>
-
           <td>
-            <button @click="$emit('edit', trek.id)">
-              EDIT
-            </button>
-
-            <button @click="$emit('delete', trek.id)">
-              DELETE
-            </button>
+            <span class="badge bg-success">{{ trek.status }}</span>
           </td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary me-1" @click="$emit('edit', trek.id)">Edit</button>
+            <button class="btn btn-sm btn-outline-danger" @click="$emit('delete', trek.id)">Delete</button>
+          </td>
+        </tr>
+        <tr v-if="treks.length === 0">
+          <td colspan="7" class="text-center text-muted">No treks found.</td>
         </tr>
       </tbody>
     </table>
@@ -38,12 +36,6 @@
 </template>
 
 <script setup>
-defineProps({
-  treks: {
-    type: Array,
-    required: true
-  }
-});
-
-defineEmits(['edit', 'delete']);
+defineProps({ treks: { type: Array, required: true } })
+defineEmits(['edit', 'delete'])
 </script>

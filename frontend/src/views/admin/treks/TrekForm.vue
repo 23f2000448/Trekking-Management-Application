@@ -1,53 +1,82 @@
 <template>
-    <button @click="router.back()">Back to previous page</button>
+  <AppLayout>
 
-    <h1>{{ isEdit ? "Update Trek" : "Create a Trek" }}</h1>
+    <template #sidebar>
+      <li class="nav-item">
+        <RouterLink class="nav-link text-white" to="/admin/dashboard">Dashboard</RouterLink>
+      </li>
+      <li class="nav-item">
+        <RouterLink class="nav-link text-white" to="/admin/manage/treks">Treks</RouterLink>
+      </li>
+      <li class="nav-item">
+        <RouterLink class="nav-link text-white" to="/admin/manage/staff">Staff</RouterLink>
+      </li>
+    </template>
 
-    <form @submit.prevent="saveTrek">
+    <template #page-title>{{ isEdit ? 'Edit Trek' : 'Create Trek' }}</template>
 
-        <label for="name">Name: </label>
-        <input type="text" required id="name" v-model="data.name">
-        <br><br>
+    <div class="card shadow-sm mx-auto" style="max-width: 600px;">
+      <div class="card-body">
 
-        <label for="location">Location: </label>
-        <input type="text" required id="location" v-model="data.location">
-        <br><br>
+        <form @submit.prevent="saveTrek">
+          <div class="mb-3">
+            <label class="form-label">Trek Name</label>
+            <input type="text" class="form-control" v-model="data.name" required>
+          </div>
 
-        <label for="difficulty">Difficulty: </label>
-        <select id="difficulty" v-model="data.difficulty">
-            <option value="easy">Easy</option>
-            <option value="moderate">Moderate</option>
-            <option value="hard">Hard</option>
-        </select>
-        <br><br>
+          <div class="mb-3">
+            <label class="form-label">Location</label>
+            <input type="text" class="form-control" v-model="data.location" required>
+          </div>
 
-        <label for="duration">Duration (in days): </label>
-        <input type="text" required id="duration" v-model="data.duration">
-        <br><br>
+          <div class="mb-3">
+            <label class="form-label">Difficulty</label>
+            <select class="form-select" v-model="data.difficulty">
+              <option value="easy">Easy</option>
+              <option value="moderate">Moderate</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
 
-        <label for="slots">Slots: </label>
-        <input type="text" required id="slots" v-model="data.slots">
-        <br><br>
+          <div class="row">
+            <div class="col mb-3">
+              <label class="form-label">Duration (days)</label>
+              <input type="number" class="form-control" v-model="data.duration" required>
+            </div>
+            <div class="col mb-3">
+              <label class="form-label">Available Slots</label>
+              <input type="number" class="form-control" v-model="data.slots" required>
+            </div>
+          </div>
 
-        <label for="startDate">Start Date: </label>
-        <input type="date" required id="startDate" v-model="data.startDate">
-        <br><br>
+          <div class="row">
+            <div class="col mb-3">
+              <label class="form-label">Start Date</label>
+              <input type="date" class="form-control" v-model="data.startDate" required>
+            </div>
+            <div class="col mb-3">
+              <label class="form-label">End Date</label>
+              <input type="date" class="form-control" v-model="data.endDate" required>
+            </div>
+          </div>
 
-        <label for="endDate">End Date: </label>
-        <input type="date" required id="endDate" v-model="data.endDate">
-        <br><br>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary" @click="router.back()">Cancel</button>
+            <button type="submit" class="btn btn-primary">{{ isEdit ? 'Update Trek' : 'Create Trek' }}</button>
+          </div>
+        </form>
 
-        <button type="submit">
-            {{ isEdit ? "Update" : "Create" }}
-        </button>
+      </div>
+    </div>
 
-    </form>
+  </AppLayout>
 </template>
 
 <script setup>
 import { reactive, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { apiFetch } from '@/services/api.js';
+import AppLayout from '@/components/AppLayout.vue'
 
 const router = useRouter();
 const route = useRoute();
