@@ -56,6 +56,8 @@ def get_trek(id):
         "name": trek.name,
         "location": trek.location,
         "difficulty": trek.difficulty.value,
+        "staff_id": trek.staff_id,
+        "staff_name": trek.staff.user.name if trek.staff else None,
         "status": trek.status.value,
         "duration": trek.duration,
         "slots": trek.slots,
@@ -74,6 +76,7 @@ def create_treks():
 
     name = (data.get("name") or "").strip()
     location = (data.get("location") or "").strip()
+    staff_id = (data.get("staff_id")),
     difficulty_raw = (data.get("difficulty") or "").strip()
     duration_raw = data.get("duration")
     slots_raw = data.get("slots")
@@ -112,6 +115,7 @@ def create_treks():
     trek = Trek(
         name=name,
         location=location,
+        staff_id=staff_id,
         difficulty=difficulty,
         duration=duration,
         slots=slots,
@@ -140,6 +144,7 @@ def update_trek(id):
 
     trek.name = data.get("name", trek.name)
     trek.location = data.get("location", trek.location)
+    trek.staff_id = data.get("staff_id", trek.staff_id)
     trek.duration = data.get("duration", trek.duration)
     trek.slots = int(data.get("slots", trek.slots))
 
@@ -178,20 +183,32 @@ def delete_treks(id):
 @admin_required
 def get_staff():
 
+    fields_param = request.args.get("fields")
+
     staff_list = Staff.query.all()
 
     result = []
 
     for staff in staff_list:
-        result.append({
+        staff_data = {
             "id": staff.id,
             "name": staff.user.name,
             "email": staff.user.email,
             "experience": staff.experience,
             "specialization": staff.specialization,
             "contact": staff.contact,
-            "status":staff.user.status.value,
-        })
+            "status": staff.user.status.value,
+        }
+
+        if fields_param:
+            fields = fields_param.split(",")
+            staff_data = {
+                field: staff_data[field]
+                for field in fields
+                if field in staff_data
+            }
+
+        result.append(staff_data)
 
     return jsonify(result), 200
 

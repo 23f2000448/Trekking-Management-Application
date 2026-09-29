@@ -51,6 +51,15 @@
 
           <div class="row">
             <div class="col mb-3">
+                <select name="assignedStaffName" id="assignedStaffName" v-model="data.staff_id">
+                    <option :value="null">Staff not assigned yet.</option>
+                    <option v-for="staff in staffList" :key="staff.id" :value="staff.id">{{ staff.name }}</option>
+                </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col mb-3">
               <label class="form-label">Start Date</label>
               <input type="date" class="form-control" v-model="data.startDate" required>
             </div>
@@ -73,7 +82,7 @@
 </template>
 
 <script setup>
-import { reactive, computed, onMounted } from 'vue';
+import { ref, reactive, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { apiFetch } from '@/services/api.js';
 import AppLayout from '@/components/AppLayout.vue'
@@ -85,11 +94,15 @@ const data = reactive({
     name: "",
     location: "",
     difficulty: "easy",
+    staff_id: "",
     duration: "",
     slots: "",
     startDate: "",
     endDate: "",
 });
+
+const assignedStaffName = ref("");
+const staffList = ref([]);
 
 const isEdit = computed(function () {
     return !!route.params.id;
@@ -104,9 +117,18 @@ async function getTrek() {
         return;
     };
 
-    const result = await response.json();
+    const result = await response.json(); 
 
-    Object.assign(data, result);
+    assignedStaffName.value = result.staff_name;
+    data.name = result.name;
+    data.location = result.location;
+    data.difficulty = result.difficulty;
+    data.staff_id = result.staff_id;
+    data.duration = result.duration;
+    data.slots = result.slots;
+    data.startDate = result.startDate;
+    data.endDate = result.endDate;
+    
 };
 
 async function saveTrek() {
@@ -134,11 +156,26 @@ async function saveTrek() {
         router.push({ name: "ManageTreks" });
 };
 
+async function loadStaff() {
+    const response = await apiFetch("/api/admin/staff?fields=id,name");
+
+    if(!response.ok) {
+        console.error("Failed to fetch staff");
+        return;
+    };
+
+    const result = await response.json();
+    
+    staffList.value = result;
+};
+
 onMounted(function () {
 
     if (isEdit.value) {
         getTrek();
-    }
+    };
+
+    loadStaff();
 
 });
 </script>
