@@ -182,15 +182,10 @@ def delete_treks(id):
 @admin_bp.route("/staff", methods=["GET"])
 @admin_required
 def get_staff():
+    staff_members = Staff.query.all()
 
-    fields_param = request.args.get("fields")
-
-    staff_list = Staff.query.all()
-
-    result = []
-
-    for staff in staff_list:
-        staff_data = {
+    staff_data = [
+        {
             "id": staff.id,
             "name": staff.user.name,
             "email": staff.user.email,
@@ -199,18 +194,30 @@ def get_staff():
             "contact": staff.contact,
             "status": staff.user.status.value,
         }
+        for staff in staff_members
+    ]
 
-        if fields_param:
-            fields = fields_param.split(",")
-            staff_data = {
-                field: staff_data[field]
-                for field in fields
-                if field in staff_data
-            }
+    return jsonify(staff_data), 200
 
-        result.append(staff_data)
 
-    return jsonify(result), 200
+@admin_bp.route("/staff/dropdown", methods=["GET"])
+@admin_required
+def get_staff_dropdown():
+    staff_members = (
+        db.session.query(Staff.id, User.name)
+        .join(Staff.user)
+        .all()
+    )
+
+    staff_data = [
+        {
+            "id": staff.id,
+            "name": staff.name,
+        }
+        for staff in staff_members
+    ]
+
+    return jsonify(staff_data), 200
 
 
 @admin_bp.route("/staff/<int:id>", methods=["GET"])

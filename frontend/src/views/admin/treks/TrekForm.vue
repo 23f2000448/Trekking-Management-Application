@@ -157,7 +157,7 @@ async function saveTrek() {
 };
 
 async function loadStaff() {
-    const response = await apiFetch("/api/admin/staff?fields=id,name");
+    const response = await apiFetch("/api/admin/staff/dropdown");
 
     if(!response.ok) {
         console.error("Failed to fetch staff");
