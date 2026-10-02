@@ -3,6 +3,7 @@ from models import db, Trek, Trekker, Staff, Booking, User, TrekDifficulty, Trek
 from datetime import date
 from werkzeug.security import generate_password_hash
 from utils.decorators import admin_required
+from sqlalchemy import or_
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 
@@ -25,21 +26,35 @@ def dashboard():
 @admin_bp.route("/treks", methods=["GET"])
 @admin_required
 def manage_treks():
-    treks = Trek.query.all()
+
+    search = request.args.get("search", "").strip()
+
+    if not search:
+        treks = Trek.query.all()
+    else:
+        conditions = [
+            Trek.name.ilike(f"%{search}%"),
+            Trek.location.ilike(f"%{search}%")
+        ]
+
+        if search.isdigit():
+            conditions.append(Trek.id == int(search))
+
+        treks = Trek.query.filter(or_(*conditions)).all()
 
     result = []
 
     for trek in treks:
-
         result.append({
             "id": trek.id,
             "name": trek.name,
             "location": trek.location,
             "difficulty": trek.difficulty.value,
-            "status":trek.status.value,
-            "slots":trek.slots,
+            "status": trek.status.value,
+            "slots": trek.slots,
         })
-    return jsonify(result),200
+
+    return jsonify(result), 200
 
 
 @admin_bp.route("/treks/<int:id>", methods=["GET"])
@@ -182,7 +197,24 @@ def delete_treks(id):
 @admin_bp.route("/staff", methods=["GET"])
 @admin_required
 def get_staff():
-    staff_members = Staff.query.all()
+
+    search = request.args.get("search", "").strip()
+
+    if not search:
+        staff_members = Staff.query.all()
+    else:
+        conditions = [
+            User.name.ilike(f"%{search}%")
+        ]
+
+        if search.isdigit():
+            conditions.append(Staff.id == int(search))
+
+        staff_members = (
+            Staff.query.join(User)
+            .filter(or_(*conditions))
+            .all()
+        )
 
     staff_data = [
         {
@@ -327,3 +359,39 @@ def delete_staff(id):
     db.session.delete(staff)
     db.session.commit()
     return jsonify({"message": "Staff deleted successfully"}), 200
+
+
+@admin_bp.route("/trekkers", methods=["GET"])
+@admin_required
+def get_trekker():
+
+    search = request.args.get("search", "").strip()
+
+    if not search:
+        trekkers = Trekker.query.all()
+    else:
+        conditions = [
+            User.name.ilike(f"%{search}%")
+        ]
+
+        if search.isdigit():
+            conditions.append(Trekker.id == int(search))
+
+        trekkers = (
+            Trekker.query.join(User)
+            .filter(or_(*conditions))
+            .all()
+        )
+
+    trekker_data = [
+        {
+            "id": trekker.id,
+            "name": trekker.user.name,
+            "email": trekker.user.email,
+            "contact": trekker.contact,
+            "status": trekker.user.status.value,
+        }
+        for trekker in trekkers
+    ]
+
+    return jsonify(trekker_data), 200
