@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from models import db, Trek, Trekker, Staff, Booking, User, TrekDifficulty, TrekStatus, UserRole
+from models import db, Trek, Trekker, Staff, Booking, User, TrekDifficulty, TrekStatus, UserRole, UserStatus
 from datetime import date
 from werkzeug.security import generate_password_hash
 from utils.decorators import admin_required
@@ -395,3 +395,45 @@ def get_trekker():
     ]
 
     return jsonify(trekker_data), 200
+
+
+@admin_bp.route("/staff/<int:id>/status", methods=["PATCH"])
+@admin_required
+def toggle_staff_status(id):
+    staff = db.session.get(Staff, id)
+
+    if not staff:
+        return jsonify({"error": "Staff not found"}), 404
+
+    if staff.user.status == UserStatus.ACTIVE:
+        staff.user.status = UserStatus.BLACKLISTED
+    else:
+        staff.user.status = UserStatus.ACTIVE
+
+    db.session.commit()
+
+    return jsonify({
+        "message": "Status updated successfully",
+        "new_status": staff.user.status.value
+    }), 200
+
+
+@admin_bp.route("/trekkers/<int:id>/status", methods=["PATCH"])
+@admin_required
+def toggle_trekker_status(id):
+    trekker = db.session.get(Trekker, id)
+
+    if not trekker:
+        return jsonify({"error": "Trekker not found"}), 404
+
+    if trekker.user.status == UserStatus.ACTIVE:
+        trekker.user.status = UserStatus.BLACKLISTED
+    else:
+        trekker.user.status = UserStatus.ACTIVE
+
+    db.session.commit()
+
+    return jsonify({
+        "message": "Status updated successfully",
+        "new_status": trekker.user.status.value
+    }), 200

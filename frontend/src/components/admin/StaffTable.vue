@@ -25,6 +25,11 @@
           <td>
             <button class="btn btn-sm btn-outline-primary me-1" @click="$emit('edit', s.id)">Edit</button>
             <button class="btn btn-sm btn-outline-danger" @click="$emit('delete', s.id)">Delete</button>
+            <button class="btn btn-sm ms-1"
+            :class="s.status === 'active' ? 'btn-warning' : 'btn-success'"
+            @click="$emit('toggle-status', s.id)">
+            {{ s.status === 'active' ? 'Blacklist' : 'Whitelist' }}
+            </button>
           </td>
         </tr>
         <tr v-if="staff.length === 0">
@@ -37,5 +42,5 @@
 
 <script setup>
 defineProps({ staff: { type: Array, required: true } })
-defineEmits(['edit', 'delete'])
+defineEmits(['edit', 'delete', 'toggle-status'])
 </script>

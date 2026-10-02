@@ -47,6 +47,7 @@
               <th>Email</th>
               <th>Contact</th>
               <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
 
@@ -56,7 +57,16 @@
               <td>{{ trekker.name }}</td>
               <td>{{ trekker.email }}</td>
               <td>{{ trekker.contact }}</td>
-              <td>{{ trekker.status }}</td>
+              <td>
+                <span class="badge" :class="trekker.status === 'active' ? 'bg-success' : 'bg-secondary'">
+                  {{ trekker.status }}
+                </span>
+              </td>
+              <button class="btn btn-sm"
+              :class="trekker.status === 'active' ? 'btn-warning' : 'btn-success'"
+              @click="toggleTrekkerStatus(trekker.id)">
+              {{ trekker.status === 'active' ? 'Blacklist' : 'Whitelist' }}
+            </button>
             </tr>
           </tbody>
         </table>
@@ -82,6 +92,21 @@ async function loadTrekkers(search) {
 
   if (response.ok) {
     trekkers.value = await response.json();
+  }
+}
+
+async function toggleTrekkerStatus(id) {
+  const response = await apiFetch(`/api/admin/trekkers/${id}/status`, {
+    method: "PATCH",
+  });
+
+  const data = await response.json();
+
+  if (response.ok) {
+    const trekker = trekkers.value.find(t => t.id === id);
+    if (trekker) {
+      trekker.status = data.new_status;
+    }
   }
 }
 

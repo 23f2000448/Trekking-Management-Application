@@ -23,7 +23,7 @@
 
     <div class="card shadow-sm">
       <div class="card-body p-0">
-        <StaffTable :staff="staff" @edit="editStaff" @delete="deleteStaff" />
+        <StaffTable :staff="staff" @edit="editStaff" @delete="deleteStaff" @toggle-status="toggleStaffStatus"/>
       </div>
     </div>
 
@@ -80,6 +80,23 @@
         };
 
     };
+
+    async function toggleStaffStatus(id) {
+    
+      const response = await apiFetch(`/api/admin/staff/${id}/status`, {
+        method: "PATCH",
+      
+      });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      const member = staff.value.find(s => s.id === id);
+      if (member) {
+        member.status = data.new_status;
+      }
+    }
+  };
 
 onMounted(() => {
   loadStaff(search.value)

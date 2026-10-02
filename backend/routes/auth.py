@@ -58,6 +58,9 @@ def login():
     if not user or not check_password_hash(user.password_hash, password):
         return jsonify({"error": "Invalid email or password."}), 401
 
+    if user.status.value == 'blacklisted':
+        return jsonify({"error" : "Your account has been deactivated."}), 403
+
     token = create_access_token(
         identity=str(user.id),
         additional_claims={"role": user.role.value}
