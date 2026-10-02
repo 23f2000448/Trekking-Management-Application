@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from models import db, Trek, Trekker, Staff, Booking, User, TrekDifficulty, TrekStatus, UserRole, UserStatus
+from models import db, Trek, Trekker, Staff, Booking, User, TrekDifficulty, TrekStatus, UserRole, UserStatus, BookingStatus
 from datetime import date
 from werkzeug.security import generate_password_hash
 from utils.decorators import admin_required
@@ -437,3 +437,36 @@ def toggle_trekker_status(id):
         "message": "Status updated successfully",
         "new_status": trekker.user.status.value
     }), 200
+
+
+@admin_bp.route("/bookings", methods=["GET"])
+@admin_required
+def get_bookings():
+
+    status = request.args.get("status", "").strip()
+
+    if not status:
+        bookings = Booking.query.all()
+    else:
+        try:
+            status_enum = BookingStatus(status)
+        except ValueError:
+            return jsonify({"error": "Invalid booking status"}), 400
+
+        bookings = Booking.query.filter(
+            Booking.status == status_enum
+        ).all()
+
+    booking_data = [
+        {
+            "id": booking.id,
+            "user_name": booking.user.name,
+            "trek_name": booking.trek.name,
+            "booking_date": booking.booking_date.isoformat(),
+            "status": booking.status.value,
+            "payment_status": booking.payment_status.value,
+        }
+        for booking in bookings
+    ]
+
+    return jsonify(booking_data), 200
