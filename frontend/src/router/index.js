@@ -76,6 +76,11 @@ const routes = [
         name: 'EditStaff',
         component: () => import('@/views/admin/staff/StaffForm.vue'),
       },
+      {
+        path: 'manage/trekkers',
+        name: 'ManageTrekkers',
+        component: () => import ('@/views/admin/trekkers/ManageTrekkers.vue'),
+      },
     ],
   },
 

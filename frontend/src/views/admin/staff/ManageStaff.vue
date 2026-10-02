@@ -17,6 +17,7 @@
 
     <div class="d-flex justify-content-between align-items-center mb-3">
       <h5 class="mb-0">All Staff</h5>
+      <input type="text" placeholder="Search Staff..." v-model="search">
       <button class="btn btn-primary btn-sm" @click="createStaff">+ Add Staff</button>
     </div>
 
@@ -31,20 +32,27 @@
 
 <script setup>
     import StaffTable from '@/components/admin/StaffTable.vue';
-    import { ref, onMounted } from 'vue';
+    import { ref, onMounted, watch } from 'vue';
     import { useRouter } from 'vue-router';
     import { apiFetch } from '@/services/api.js';
+    import { debounce } from '@/utils/debounce';
     import AppLayout from '@/components/AppLayout.vue';
 
     const router = useRouter();
     const staff = ref([]);
+    const search = ref("");
 
-    async function loadStaff() {
-        const response = await apiFetch("/api/admin/staff")
+    async function loadStaff(search) {
+        const response = await apiFetch(`/api/admin/staff?search=${search}`)
 
         if (response.ok) staff.value = await response.json();
     };
 
+    const debouncedLoadStaff = debounce(loadStaff, 500);
+
+    watch(search, (newSearch) => {
+      debouncedLoadStaff(newSearch);
+    });
     function createStaff() {
         router.push({ name: "CreateStaff" })
     };
@@ -73,5 +81,8 @@
 
     };
 
-onMounted(loadStaff);
+onMounted(() => {
+  loadStaff(search.value)
+});
+
 </script>
