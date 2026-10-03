@@ -91,7 +91,7 @@ def create_treks():
 
     name = (data.get("name") or "").strip()
     location = (data.get("location") or "").strip()
-    staff_id = (data.get("staff_id")),
+    staff_id = (data.get("staff_id"))
     difficulty_raw = (data.get("difficulty") or "").strip()
     duration_raw = data.get("duration")
     slots_raw = data.get("slots")
