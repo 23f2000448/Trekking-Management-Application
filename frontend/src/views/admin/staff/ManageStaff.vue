@@ -2,15 +2,7 @@
   <AppLayout>
 
     <template #sidebar>
-      <li class="nav-item">
-        <RouterLink class="nav-link text-white" to="/admin/dashboard">Dashboard</RouterLink>
-      </li>
-      <li class="nav-item">
-        <RouterLink class="nav-link text-white" to="/admin/manage/treks">Treks</RouterLink>
-      </li>
-      <li class="nav-item">
-        <RouterLink class="nav-link text-white" to="/admin/manage/staff">Staff</RouterLink>
-      </li>
+      <AdminSidebar />
     </template>
 
     <template #page-title>Manage Staff</template>
@@ -37,6 +29,7 @@
     import { apiFetch } from '@/services/api.js';
     import { debounce } from '@/utils/debounce';
     import AppLayout from '@/components/AppLayout.vue';
+    import AdminSidebar from '@/components/admin/AdminSidebar.vue';
 
     const router = useRouter();
     const staff = ref([]);

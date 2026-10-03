@@ -2,15 +2,7 @@
   <AppLayout>
 
     <template #sidebar>
-      <li class="nav-item">
-        <RouterLink class="nav-link text-white" to="/admin/dashboard">Dashboard</RouterLink>
-      </li>
-      <li class="nav-item">
-        <RouterLink class="nav-link text-white" to="/admin/manage/treks">Treks</RouterLink>
-      </li>
-      <li class="nav-item">
-        <RouterLink class="nav-link text-white" to="/admin/manage/staff">Staff</RouterLink>
-      </li>
+      <AdminSidebar />
     </template>
 
     <template #page-title>{{ isEdit ? 'Edit Trek' : 'Create Trek' }}</template>
@@ -86,6 +78,7 @@ import { ref, reactive, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { apiFetch } from '@/services/api.js';
 import AppLayout from '@/components/AppLayout.vue'
+import AdminSidebar from '@/components/admin/AdminSidebar.vue';
 
 const router = useRouter();
 const route = useRoute();

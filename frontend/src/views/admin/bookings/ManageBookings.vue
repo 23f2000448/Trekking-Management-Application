@@ -2,35 +2,7 @@
   <AppLayout>
 
     <template #sidebar>
-      <li class="nav-item">
-        <RouterLink class="nav-link text-white" to="/admin/dashboard">
-          Dashboard
-        </RouterLink>
-      </li>
-
-      <li class="nav-item">
-        <RouterLink class="nav-link text-white" to="/admin/manage/treks">
-          Treks
-        </RouterLink>
-      </li>
-
-      <li class="nav-item">
-        <RouterLink class="nav-link text-white" to="/admin/manage/staff">
-          Staff
-        </RouterLink>
-      </li>
-
-      <li class="nav-item">
-        <RouterLink class="nav-link text-white" to="/admin/manage/trekkers">
-          Trekkers
-        </RouterLink>
-      </li>
-
-      <li class="nav-item">
-        <RouterLink class="nav-link text-white" to="/admin/manage/bookings">
-          Bookings
-        </RouterLink>
-      </li>
+      <AdminSidebar />
     </template>
 
     <template #page-title>
@@ -75,6 +47,7 @@ import { ref, onMounted, watch } from 'vue';
 
 import BookingTable from '@/components/admin/BookingTable.vue';
 import AppLayout from '@/components/AppLayout.vue';
+import AdminSidebar from '@/components/admin/AdminSidebar.vue';
 import { apiFetch } from '@/services/api.js';
 
 const bookings = ref([]);

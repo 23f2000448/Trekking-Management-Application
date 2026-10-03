@@ -3,6 +3,7 @@ import { ref, onMounted } from "vue";
 import { apiFetch } from '@/services/api.js';
 import StatCard from "@/components/admin/StatCard.vue";
 import AppLayout from '@/components/AppLayout.vue';
+import AdminSidebar from '@/components/admin/AdminSidebar.vue'
 
 const dashboard = ref({
   total_users: 0,
@@ -51,15 +52,7 @@ onMounted(loadDashboard);
   <AppLayout>
 
     <template #sidebar>
-      <li class="nav-item">
-        <RouterLink class="nav-link text-white" to="/admin/dashboard">Dashboard</RouterLink>
-      </li>
-      <li class="nav-item">
-        <RouterLink class="nav-link text-white" to="/admin/manage/treks">Treks</RouterLink>
-      </li>
-      <li class="nav-item">
-        <RouterLink class="nav-link text-white" to="/admin/manage/staff">Staff</RouterLink>
-      </li>
+      <AdminSidebar />
     </template>
 
     <template #page-title>Dashboard</template>
