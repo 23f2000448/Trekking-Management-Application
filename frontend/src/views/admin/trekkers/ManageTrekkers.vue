@@ -17,37 +17,10 @@
 
     <div class="card shadow-sm">
       <div class="card-body p-0">
-        <table class="table mb-0">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Contact</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr v-for="trekker in trekkers" :key="trekker.id">
-              <td>{{ trekker.id }}</td>
-              <td>{{ trekker.name }}</td>
-              <td>{{ trekker.email }}</td>
-              <td>{{ trekker.contact }}</td>
-              <td>
-                <span class="badge" :class="trekker.status === 'active' ? 'bg-success' : 'bg-secondary'">
-                  {{ trekker.status }}
-                </span>
-              </td>
-              <button class="btn btn-sm"
-              :class="trekker.status === 'active' ? 'btn-warning' : 'btn-success'"
-              @click="toggleTrekkerStatus(trekker.id)">
-              {{ trekker.status === 'active' ? 'Blacklist' : 'Whitelist' }}
-            </button>
-            </tr>
-          </tbody>
-        </table>
+        <TrekkerTable
+          :trekkers="trekkers"
+          @toggle-status="toggleTrekkerStatus"
+        />
       </div>
     </div>
 
@@ -60,6 +33,7 @@ import { apiFetch } from '@/services/api.js';
 import { debounce } from '@/utils/debounce';
 import AppLayout from '@/components/AppLayout.vue';
 import AdminSidebar from '@/components/admin/AdminSidebar.vue';
+import TrekkerTable from '@/components/admin/TrekkerTable.vue';
 
 const trekkers = ref([]);
 const search = ref("");
