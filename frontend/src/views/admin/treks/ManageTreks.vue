@@ -57,72 +57,74 @@ const error = ref(null);
 const isLoading = ref(false);
 
 async function loadTreks(searchTerm) {
-    isLoading.value = true;
-    error.value = null;
+  isLoading.value = true;
+  error.value = null;
 
-    try {
-        const response = await apiFetch(
-            `/api/admin/treks?search=${searchTerm}`
-        );
-
-        if (response.ok) {
-            treks.value = await response.json();
-            return;
-        }
-
-        const data = await response.json();
-        error.value = data.error || 'Could not load treks.';
-    } catch (e) {
-        error.value = 'Could not connect to the server.';
-    } finally {
-        isLoading.value = false;
+  try {
+    const response = await apiFetch(
+      `/api/admin/treks?search=${searchTerm}`
+    );
+    
+    const data = await response.json();
+    if (!response.ok) {
+      error.value = data.error || 'Could not load treks.';
+      return;
     }
+
+    treks.value = data;
+  } catch (e) {
+    error.value = 'Could not connect to the server.';
+  } finally {
+    isLoading.value = false;
+  }
 }
 
 const debouncedLoadTreks = debounce(loadTreks, 500);
 
 watch(search, (newSearch) => {
-    debouncedLoadTreks(newSearch);
+  debouncedLoadTreks(newSearch);
 });
 
 function editTrek(id) {
-    router.push({
-        name: 'EditTrek',
-        params: { id },
-    });
+  router.push({
+    name: 'EditTrek',
+    params: { id },
+  });
 }
 
 async function deleteTrek(id) {
-    const trekId = Number(id);
+  const trekId = Number(id);
 
-    error.value = null;
+  if (!window.confirm('Are you sure you want to delete this trek?')) {
+    return;
+  }
 
-    try {
-        const response = await apiFetch(`/api/admin/treks/${trekId}`, {
-            method: 'DELETE',
-        });
+  error.value = null;
 
-        if (response.ok) {
-            treks.value = treks.value.filter(
-                (trek) => trek.id !== trekId
-            );
-            return;
-        }
+  try {
+    const response = await apiFetch(`/api/admin/treks/${trekId}`, {
+      method: 'DELETE',
+    });
 
-        const data = await response.json();
-        error.value = data.error || 'Could not delete the trek.';
-    } catch (e) {
-        error.value = 'Could not connect to the server.';
+    if (!response.ok) {
+      const data = await response.json();
+      error.value = data.error || 'Could not delete the trek.';
+      return;
     }
+
+    treks.value = treks.value.filter((trek) => trek.id !== trekId);
+  } catch (e) {
+    error.value = 'Could not connect to the server.';
+  }
 }
 
 function createTrek() {
-    router.push({
-        name: 'CreateTrek',
-    });
+  router.push({
+    name: 'CreateTrek',
+  });
 }
 
 onMounted(() => {
-    loadTreks(search.value);
+  loadTreks(search.value);
 });
 </script>

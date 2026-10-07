@@ -64,14 +64,14 @@ async function loadStaff(searchTerm) {
     const response = await apiFetch(
       `/api/admin/staff?search=${searchTerm}`
     );
-
-    if (response.ok) {
-      staff.value = await response.json();
+    
+    const data = await response.json();
+    if (!response.ok) {
+      error.value = data.error || 'Could not load staff.';
       return;
     }
 
-    const data = await response.json();
-    error.value = data.error || 'Could not load staff.';
+    staff.value = data;
   } catch (e) {
     error.value = 'Could not connect to the server.';
   } finally {
@@ -101,6 +101,10 @@ function editStaff(id) {
 async function deleteStaff(id) {
   const staffId = Number(id);
 
+  if (!window.confirm('Are you sure you want to delete this staff member?')) {
+    return;
+  }
+
   error.value = null;
 
   try {
@@ -108,15 +112,13 @@ async function deleteStaff(id) {
       method: 'DELETE',
     });
 
-    if (response.ok) {
-      staff.value = staff.value.filter(
-        (member) => member.id !== staffId
-      );
+    if (!response.ok) {
+      const data = await response.json();
+      error.value = data.error || 'Could not delete staff member.';
       return;
     }
 
-    const data = await response.json();
-    error.value = data.error || 'Could not delete staff member.';
+    staff.value = staff.value.filter((member) => member.id !== staffId);    
   } catch (e) {
     error.value = 'Could not connect to the server.';
   }
@@ -135,22 +137,14 @@ async function toggleStaffStatus(id) {
       }
     );
 
-    if (response.ok) {
-      const data = await response.json();
-
-      const member = staff.value.find(
-        (staffMember) => staffMember.id === staffId
-      );
-
-      if (member) {
-        member.status = data.new_status;
-      }
-
+    const data = await response.json();
+    if (!response.ok) {
+      error.value = data.error || 'Could not update staff status.';
       return;
     }
 
-    const data = await response.json();
-    error.value = data.error || 'Could not update staff status.';
+    const member = staff.value.find((staffMember) => staffMember.id === staffId);
+    if (member) member.status = data.new_status;
   } catch (e) {
     error.value = 'Could not connect to the server.';
   }
