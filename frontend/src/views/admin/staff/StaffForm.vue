@@ -10,6 +10,14 @@
     <div class="card shadow-sm mx-auto" style="max-width: 600px;">
       <div class="card-body">
 
+        <div v-if="loadError" class="alert alert-danger" role="alert">
+          {{ loadError }}
+        </div>
+
+        <div v-if="saveError" class="alert alert-danger" role="alert">
+          {{ saveError }}
+        </div>
+
         <form @submit.prevent="saveStaff">
           <div class="mb-3">
             <label class="form-label">Full Name</label>
@@ -54,72 +62,88 @@
 </template>
 
 <script setup>
-import { reactive, computed, onMounted } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
-import { apiFetch } from '@/services/api.js';
+import { computed, onMounted, reactive, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
 import AppLayout from '@/components/AppLayout.vue';
 import AdminSidebar from '@/components/admin/AdminSidebar.vue';
+import { apiFetch } from '@/services/api.js';
+
 
 const router = useRouter();
 const route = useRoute();
 
 const data = reactive({
-    name: "",
-    email: "",
-    password: "",
-    experience: "",
-    specialization: "",
-    contact: "",
+  name: '',
+  email: '',
+  password: '',
+  experience: '',
+  specialization: '',
+  contact: '',
 });
 
+const loadError = ref(null);
+const saveError = ref(null);
+
 const isEdit = computed(function () {
-    return !!route.params.id;
+  return !!route.params.id;
 });
 
 async function getStaff() {
+  loadError.value = null;
 
-    const response = await apiFetch(`/api/admin/staff/${route.params.id}`);
-
-    if (!response.ok) {
-        console.error("Failed to fetch staff detail.");
-        return;
-    };
+  try {
+    const response = await apiFetch(
+      `/api/admin/staff/${route.params.id}`
+    );
 
     const result = await response.json();
 
+    if (!response.ok) {
+      loadError.value = result.error || 'Could not load staff.';
+      return;
+    }
+
     Object.assign(data, result);
-};
+  } catch (e) {
+    loadError.value = 'Could not connect to the server.';
+  }
+}
 
 async function saveStaff() {
+  saveError.value = null;
 
+  try {
     let response;
 
     if (isEdit.value) {
-
-        response = await apiFetch(`/api/admin/staff/${route.params.id}`, {
-            method: "PUT",
-            body: JSON.stringify(data)
-        });
-
+      response = await apiFetch(`/api/admin/staff/${route.params.id}`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      });
     } else {
-
-        response = await apiFetch("/api/admin/staff", {
-            method: "POST",
-            body: JSON.stringify(data)
-        });
-    };
+      response = await apiFetch('/api/admin/staff', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+    }
 
     const result = await response.json();
 
-    if (response.ok)
-        router.push({ name: "ManageStaff" });
-};
+    if (!response.ok) {
+      saveError.value = result.error || 'Could not save staff member.';
+      return;
+    }
+
+    router.push({ name: 'ManageStaff' });
+  } catch (e) {
+    saveError.value = 'Could not connect to the server.';
+  }
+}
 
 onMounted(function () {
-
-    if (isEdit.value) {
-        getStaff();
-    };
-
+  if (isEdit.value) {
+    getStaff();
+  }
 });
 </script>
