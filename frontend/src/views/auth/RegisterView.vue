@@ -1,50 +1,3 @@
-<script setup>
-import { ref } from 'vue';
-import { useRouter } from 'vue-router';
-
-const router = useRouter();
-
-const name = ref("");
-const email = ref("");
-const password = ref("");
-const confirmPassword = ref("");
-const error = ref("");
-
-async function register() {
-    error.value = "";
-
-    if (password.value !== confirmPassword.value) {
-        error.value = "Passwords do not match!";
-        return;
-    };
-
-    try {
-        const response = await fetch("/api/auth/register", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                name: name.value,
-                email: email.value,
-                password: password.value
-            })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            error.value = data.error || "Registration failed. Please try again.";
-            return;
-        };
-
-        router.push({ name: "Login" });
-    } catch (err) {
-        error.value = "Something went wrong. Please try again.";
-    };
-};
-</script>
-
 <template>
   <div class="min-vh-100 d-flex align-items-center justify-content-center bg-light">
     <div class="card shadow-sm" style="width: 420px;">
@@ -88,3 +41,49 @@ async function register() {
     </div>
   </div>
 </template>
+
+
+<script setup>
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
+
+import { apiFetch } from '@/services/api';
+
+const router = useRouter();
+
+const name = ref('');
+const email = ref('');
+const password = ref('');
+const confirmPassword = ref('');
+const error = ref('');
+
+async function register() {
+  error.value = '';
+
+  if (password.value !== confirmPassword.value) {
+    error.value = 'Passwords do not match!';
+    return;
+  }
+
+  try {
+    const response = await apiFetch('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: name.value,
+        email: email.value,
+        password: password.value,
+      }),
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      error.value = data.error || 'Registration failed. Please try again.';
+      return;
+    }
+
+    router.push({ name: 'Login' });
+  } catch (err) {
+    error.value = 'Something went wrong. Please try again.';
+  }
+}
+</script>
