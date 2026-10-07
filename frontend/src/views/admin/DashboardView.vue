@@ -36,12 +36,28 @@ const stats = [
   }
 ];
 
-async function loadDashboard() {
-  const response = await apiFetch("/api/admin/dashboard");
+const error = ref(null);
+const isLoading = ref(false);
 
-  if (response.ok) {
-    dashboard.value = await response.json();
-  };
+async function loadDashboard() {
+  isLoading.value = true;
+  error.value = null;
+  
+  try {
+    const response = await apiFetch("/api/admin/dashboard");
+
+    if (response.ok) {
+      dashboard.value = await response.json();
+      return;
+    }
+    
+    const data = await response.json();
+    error.value = data.error || 'Could not load dashboard.';
+  } catch (e) {
+    error.value = 'Could not connect to the server.';
+  } finally {
+    isLoading.value = false;
+  }
 };
 
 onMounted(loadDashboard);
@@ -56,6 +72,10 @@ onMounted(loadDashboard);
     </template>
 
     <template #page-title>Dashboard</template>
+
+    <div v-if="error" class="alert alert-danger" role="alert">
+      {{ error }}
+    </div>
 
     <div class="row g-3 mb-4">
       <div class="col-md-3" v-for="stat in stats" :key="stat.key">

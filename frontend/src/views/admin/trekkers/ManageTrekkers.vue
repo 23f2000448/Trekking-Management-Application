@@ -9,10 +9,14 @@
 
     <div class="mb-3">
       <input
-        type="text"
         v-model="search"
+        type="text"
         placeholder="Search Trekkers..."
       >
+    </div>
+
+    <div v-if="error" class="alert alert-danger" role="alert">
+      {{ error }}
     </div>
 
     <div class="card shadow-sm">
@@ -28,38 +32,73 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue';
-import { apiFetch } from '@/services/api.js';
-import { debounce } from '@/utils/debounce';
+import { onMounted, ref, watch } from 'vue';
+
 import AppLayout from '@/components/AppLayout.vue';
 import AdminSidebar from '@/components/admin/AdminSidebar.vue';
 import TrekkerTable from '@/components/admin/TrekkerTable.vue';
+import { apiFetch } from '@/services/api.js';
+import { debounce } from '@/utils/debounce';
 
 const trekkers = ref([]);
-const search = ref("");
+const search = ref('');
+const error = ref(null);
+const isLoading = ref(false);
 
-async function loadTrekkers(search) {
-  const response = await apiFetch(
-    `/api/admin/trekkers?search=${search}`
-  );
+async function loadTrekkers(searchTerm) {
+  isLoading.value = true;
+  error.value = null;
 
-  if (response.ok) {
-    trekkers.value = await response.json();
+  try {
+    const response = await apiFetch(
+      `/api/admin/trekkers?search=${searchTerm}`
+    );
+
+    if (response.ok) {
+      trekkers.value = await response.json();
+      return;
+    }
+
+    const data = await response.json();
+    error.value = data.error || 'Could not load trekkers.';
+  } catch (e) {
+    error.value = 'Could not connect to the server.';
+  } finally {
+    isLoading.value = false;
   }
 }
 
 async function toggleTrekkerStatus(id) {
-  const response = await apiFetch(`/api/admin/trekkers/${id}/status`, {
-    method: "PATCH",
-  });
+  const trekkerId = Number(id);
 
-  const data = await response.json();
+  error.value = null;
 
-  if (response.ok) {
-    const trekker = trekkers.value.find(t => t.id === id);
-    if (trekker) {
-      trekker.status = data.new_status;
+  try {
+    const response = await apiFetch(
+      `/api/admin/trekkers/${trekkerId}/status`,
+      {
+        method: 'PATCH',
+      }
+    );
+
+    if (response.ok) {
+      const data = await response.json();
+
+      const trekker = trekkers.value.find(
+        (trekker) => trekker.id === trekkerId
+      );
+
+      if (trekker) {
+        trekker.status = data.new_status;
+      }
+
+      return;
     }
+
+    const data = await response.json();
+    error.value = data.error || 'Could not update trekker status.';
+  } catch (e) {
+    error.value = 'Could not connect to the server.';
   }
 }
 

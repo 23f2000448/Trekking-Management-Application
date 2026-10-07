@@ -31,11 +31,13 @@
       </div>
     </div>
 
+    <div v-if="error" class="alert alert-danger" role="alert">
+      {{ error }}
+    </div>
+
     <div class="card shadow-sm">
       <div class="card-body p-0">
-        <BookingTable
-          :bookings="bookings"
-        />
+        <BookingTable :bookings="bookings" />
       </div>
     </div>
 
@@ -43,22 +45,38 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 
-import BookingTable from '@/components/admin/BookingTable.vue';
 import AppLayout from '@/components/AppLayout.vue';
 import AdminSidebar from '@/components/admin/AdminSidebar.vue';
+import BookingTable from '@/components/admin/BookingTable.vue';
 import { apiFetch } from '@/services/api.js';
 
 const bookings = ref([]);
-const status = ref("")
+const status = ref('');
+const error = ref(null);
+const isLoading = ref(false);
 
-async function loadBookings(status) {
+async function loadBookings(selectedStatus) {
+  isLoading.value = true;
+  error.value = null;
 
-  const response = await apiFetch(`/api/admin/bookings?status=${status}`);
+  try {
+    const response = await apiFetch(
+      `/api/admin/bookings?status=${selectedStatus}`
+    );
 
-  if (response.ok) {
-    bookings.value = await response.json();
+    if (response.ok) {
+      bookings.value = await response.json();
+      return;
+    }
+
+    const data = await response.json();
+    error.value = data.error || 'Could not load bookings.';
+  } catch (e) {
+    error.value = 'Could not connect to the server.';
+  } finally {
+    isLoading.value = false;
   }
 }
 

@@ -21,6 +21,10 @@
       </button>
     </div>
 
+    <div v-if="error" class="alert alert-danger" role="alert">
+      {{ error }}
+    </div>
+
     <div class="card shadow-sm">
       <div class="card-body p-0">
         <TrekTable
@@ -34,30 +38,46 @@
   </AppLayout>
 </template>
 
-<script setup>
 
-import TrekTable from '@/components/admin/TrekTable.vue';
-import { ref, onMounted, watch } from 'vue';
+<script setup>
+import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { apiFetch } from '@/services/api.js';
-import { debounce } from '@/utils/debounce';
+
 import AppLayout from '@/components/AppLayout.vue';
 import AdminSidebar from '@/components/admin/AdminSidebar.vue';
+import TrekTable from '@/components/admin/TrekTable.vue';
+import { apiFetch } from '@/services/api.js';
+import { debounce } from '@/utils/debounce';
 
 const router = useRouter();
 
 const treks = ref([]);
-const search = ref("");
+const search = ref('');
+const error = ref(null);
+const isLoading = ref(false);
 
-async function loadTreks(search) {
-    const response = await apiFetch(
-        `/api/admin/treks?search=${search}`
-    );
+async function loadTreks(searchTerm) {
+    isLoading.value = true;
+    error.value = null;
 
-    if (response.ok) {
-        treks.value = await response.json();
+    try {
+        const response = await apiFetch(
+            `/api/admin/treks?search=${searchTerm}`
+        );
+
+        if (response.ok) {
+            treks.value = await response.json();
+            return;
+        }
+
+        const data = await response.json();
+        error.value = data.error || 'Could not load treks.';
+    } catch (e) {
+        error.value = 'Could not connect to the server.';
+    } finally {
+        isLoading.value = false;
     }
-};
+}
 
 const debouncedLoadTreks = debounce(loadTreks, 500);
 
@@ -68,24 +88,38 @@ watch(search, (newSearch) => {
 function editTrek(id) {
     router.push({
         name: 'EditTrek',
-        params: { id }
+        params: { id },
     });
 }
 
 async function deleteTrek(id) {
-    id = Number(id);
+    const trekId = Number(id);
 
-    const response = await apiFetch(`/api/admin/treks/${id}`, {
-        method: 'DELETE',
-    });
+    error.value = null;
 
-    if (response.ok) {
-        treks.value = treks.value.filter(trek => trek.id !== id);
+    try {
+        const response = await apiFetch(`/api/admin/treks/${trekId}`, {
+            method: 'DELETE',
+        });
+
+        if (response.ok) {
+            treks.value = treks.value.filter(
+                (trek) => trek.id !== trekId
+            );
+            return;
+        }
+
+        const data = await response.json();
+        error.value = data.error || 'Could not delete the trek.';
+    } catch (e) {
+        error.value = 'Could not connect to the server.';
     }
 }
 
 function createTrek() {
-    router.push({ name: 'CreateTrek' });
+    router.push({
+        name: 'CreateTrek',
+    });
 }
 
 onMounted(() => {
