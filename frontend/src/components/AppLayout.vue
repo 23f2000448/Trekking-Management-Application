@@ -16,7 +16,7 @@
       <!-- Topbar -->
       <div class="bg-white border-bottom px-4 py-2 d-flex justify-content-between align-items-center">
         <span class="fw-semibold"><slot name="page-title" /></span>
-        <span class="text-muted small">{{ authStore.user.value?.name }}</span>
+        <span class="text-muted small">{{ authStore.user?.name }}</span>
       </div>
 
       <!-- Page content -->
@@ -30,9 +30,10 @@
 
 <script setup>
 import { useRouter } from 'vue-router'
-import { authStore } from '@/store/auth.js'
+import { useAuthStore } from '@/stores/auth'
 
 const router = useRouter()
+const authStore = useAuthStore()
 
 function handleLogout() {
   authStore.logout()

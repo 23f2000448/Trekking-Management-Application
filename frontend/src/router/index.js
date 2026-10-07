@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { authStore } from '@/store/auth.js'
+import { useAuthStore } from '@/stores/auth'
 
 const routes = [
   {
@@ -111,16 +111,18 @@ const router = createRouter({
 })
 
 router.beforeEach((to) => {
+  const authStore = useAuthStore(); //if we put this at top level then this will be imported before pinia is created
+
   const requiresAuth = to.matched.some((record) => record.meta.requiresAuth)
 
   if (!requiresAuth) return true
 
-  if (!authStore.isAuthenticated.value) {
+  if (!authStore.isAuthenticated) {
     return { name: 'Login' }
   }
 
   const requiredRole = to.matched.find((record) => record.meta.role)?.meta.role
-  if (requiredRole && authStore.role.value !== requiredRole) {
+  if (requiredRole && authStore.role !== requiredRole) {
     return { name: 'Login' }
   }
 

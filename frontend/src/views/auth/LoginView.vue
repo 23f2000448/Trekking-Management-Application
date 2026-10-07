@@ -1,9 +1,11 @@
 <script setup>
     import { ref } from 'vue';
     import { useRouter } from 'vue-router';
-    import { authStore } from '@/store/auth.js';
+    import { useAuthStore } from '@/stores/auth.js';
+    import { apiFetch } from '@/services/api';
 
     const router = useRouter();
+    const authStore = useAuthStore();
     const email = ref('');
     const password = ref('');
     const errorMessage = ref('');
@@ -11,9 +13,8 @@
     async function login() {
         errorMessage.value = '';
 
-        const response = await fetch('/api/auth/login', {
+        const response = await apiFetch('/api/auth/login', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
             email: email.value,
             password: password.value,
@@ -25,7 +26,9 @@
         if (response.ok) {
             authStore.login(data.token, data.user)
             router.push(`/${data.user.role}/dashboard`)
-        } else errorMessage.value = data.error;
+        } else {
+          errorMessage.value = data.error;
+        }
     };
 </script>
 
