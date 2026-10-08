@@ -12,6 +12,7 @@
           <th>Actions</th>
         </tr>
       </thead>
+
       <tbody>
         <tr v-for="trek in treks" :key="trek.id">
           <td>{{ trek.id }}</td>
@@ -20,15 +21,25 @@
           <td>{{ trek.difficulty }}</td>
           <td>{{ trek.slots }}</td>
           <td>
-            <span class="badge bg-success">{{ trek.status }}</span>
+            <span class="badge" :class="getStatusClass(trek.status)">
+              {{ trek.status }}
+            </span>
           </td>
           <td>
-            <button class="btn btn-sm btn-outline-primary me-1" @click="$emit('edit', trek.id)">Edit</button>
-            <button class="btn btn-sm btn-outline-danger" @click="$emit('delete', trek.id)">Delete</button>
+            <button class="btn btn-sm btn-outline-primary me-1" @click="$emit('edit', trek.id)">
+              Edit
+            </button>
+
+            <button class="btn btn-sm btn-outline-danger" @click="$emit('delete', trek.id)">
+              Delete
+            </button>
           </td>
         </tr>
+
         <tr v-if="treks.length === 0">
-          <td colspan="7" class="text-center text-muted">No treks found.</td>
+          <td colspan="7" class="text-center text-muted">
+            No treks found.
+          </td>
         </tr>
       </tbody>
     </table>
@@ -38,4 +49,16 @@
 <script setup>
 defineProps({ treks: { type: Array, required: true } })
 defineEmits(['edit', 'delete'])
+
+const statusClasses = {
+  pending: 'bg-secondary',
+  approved: 'bg-info',
+  open: 'bg-success',
+  closed: 'bg-danger',
+  completed: 'bg-primary',
+};
+
+function getStatusClass(status) {
+  return statusClasses[status] || 'bg-secondary';
+}
 </script>
