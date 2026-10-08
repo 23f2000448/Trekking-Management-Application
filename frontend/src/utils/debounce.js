@@ -1,11 +1,11 @@
 export function debounce(fn, delay) {
     let timer;
 
-    return function (searchText) {
+    return function (...args) {
         clearTimeout(timer);
 
         timer = setTimeout(() => {
-            fn(searchText);
+            fn(...args);
         }, delay);
     };
 }
