@@ -28,4 +28,10 @@
       Bookings
     </router-link>
   </li>
+
+  <li class="nav-item">
+    <router-link class="nav-link text-white" :to="{ name: 'Reports'}">
+      Reports
+    </router-link> 
+  </li>
 </template>

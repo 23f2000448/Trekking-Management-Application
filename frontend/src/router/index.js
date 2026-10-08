@@ -85,6 +85,11 @@ const routes = [
         path: 'manage/bookings',
         name: 'ManageBookings',
         component: () => import ('@/views/admin/bookings/ManageBookings.vue')
+      },
+      {
+        path: '/reports',
+        name: 'Reports',
+        component: () => import ('@/views/admin/Reports.vue')
       }
     ],
   },

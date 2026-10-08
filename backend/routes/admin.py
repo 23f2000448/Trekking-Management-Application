@@ -3,7 +3,7 @@ from models import db, Trek, Trekker, Staff, Booking, User, TrekDifficulty, Trek
 from datetime import date
 from werkzeug.security import generate_password_hash
 from utils.decorators import admin_required
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 
@@ -16,6 +16,74 @@ def get_dashboard_stats():
         "total_staff": Staff.query.count(),
         "total_bookings": Booking.query.count(),
     }
+
+def get_trek_stats():
+    counts = (
+        db.session.query(
+            Trek.difficulty,
+            func.count(Trek.id)
+        )
+        .group_by(Trek.difficulty)
+        .all()
+    )
+
+    result = {
+        difficulty.value: count
+        for difficulty, count in counts
+    }
+
+    return {
+        "easy": result.get("easy", 0),
+        "moderate": result.get("moderate", 0),
+        "hard": result.get("hard", 0),
+    }
+
+
+def get_booking_stats():
+    counts = (
+        db.session.query(
+            Booking.status,
+            func.count(Booking.id)
+        )
+        .group_by(Booking.status)
+        .all()
+    )
+
+    result = {
+        status.value: count
+        for status, count in counts
+    }
+
+    return {
+        "total_bookings": sum(result.values()),
+        "booked": result.get("booked", 0),
+        "cancelled": result.get("cancelled", 0),
+        "completed": result.get("completed", 0),
+    }
+
+def get_popular_treks():
+    counts = (
+        db.session.query(
+            Trek.id,
+            Trek.name,
+            func.count(Booking.id)
+        )
+        .join(Booking, Booking.trek_id == Trek.id)
+        .group_by(Trek.id, Trek.name)
+        .order_by(func.count(Booking.id).desc())
+        .all()
+    )
+
+    result = [
+        {
+            "trek_id": trek_id,
+            "trek_name": trek_name,
+            "bookings": booking_count,
+        }
+        for trek_id, trek_name, booking_count in counts
+    ]
+
+    return result
 
 @admin_bp.route("/dashboard")
 @admin_required
@@ -474,3 +542,13 @@ def get_bookings():
     ]
 
     return jsonify(booking_data), 200
+
+
+@admin_bp.route("/reports")
+@admin_required
+def get_reports():
+    return jsonify({
+        "treks": get_trek_stats(),
+        "bookings": get_booking_stats(),
+        "popular_treks": get_popular_treks(),
+    }), 200
