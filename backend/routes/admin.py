@@ -38,7 +38,6 @@ def get_trek_stats():
         "hard": result.get("hard", 0),
     }
 
-
 def get_booking_stats():
     counts = (
         db.session.query(
@@ -81,6 +80,55 @@ def get_popular_treks():
             "bookings": booking_count,
         }
         for trek_id, trek_name, booking_count in counts
+    ]
+
+    return result
+
+def get_trekking_history():
+    records = (
+        db.session.query(
+            Booking.id,
+            User.id,
+            User.name,
+            Trek.id,
+            Trek.name,
+            Trek.location,
+            Trek.start_date,
+            Trek.end_date,
+            Booking.status,
+            Trek.status,
+        )
+        .join(User, Booking.user_id == User.id)
+        .join(Trek, Booking.trek_id == Trek.id)
+        .order_by(Trek.start_date.desc(), Booking.booking_date.desc())
+        .all()
+    )
+
+    result = [
+        {
+            "booking_id": booking_id,
+            "user_id": user_id,
+            "user_name": user_name,
+            "trek_id": trek_id,
+            "trek_name": trek_name,
+            "location": location,
+            "start_date": start_date.isoformat(),
+            "end_date": end_date.isoformat(),
+            "booking_status": booking_status.value,
+            "trek_status": trek_status.value,
+        }
+        for (
+            booking_id,
+            user_id,
+            user_name,
+            trek_id,
+            trek_name,
+            location,
+            start_date,
+            end_date,
+            booking_status,
+            trek_status,
+        ) in records
     ]
 
     return result
@@ -552,3 +600,8 @@ def get_reports():
         "bookings": get_booking_stats(),
         "popular_treks": get_popular_treks(),
     }), 200
+
+@admin_bp.route("/trekking-history")
+@admin_required
+def get_trekking_history_records():
+    return jsonify(get_trekking_history()), 200

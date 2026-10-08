@@ -44,10 +44,8 @@
 import { ref, onMounted } from "vue";
 
 import { apiFetch } from "@/services/api.js";
-
 import AppLayout from "@/components/AppLayout.vue";
 import AdminSidebar from "@/components/admin/AdminSidebar.vue";
-
 import TrekStats from "@/components/admin/reports/TrekStats.vue";
 import BookingStats from "@/components/admin/reports/BookingStats.vue";
 import PopularTreks from "@/components/admin/reports/PopularTreks.vue";

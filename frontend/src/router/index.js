@@ -90,6 +90,11 @@ const routes = [
         path: '/reports',
         name: 'Reports',
         component: () => import ('@/views/admin/Reports.vue')
+      },
+      {
+        path: 'trekking-history',
+        name: 'TrekkingHistory',
+        component: () => import('@/views/admin/TrekkingHistory.vue'),
       }
     ],
   },

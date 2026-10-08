@@ -34,4 +34,10 @@
       Reports
     </router-link> 
   </li>
+
+  <li class="nav-item">
+    <router-link class="nav-link text-white" :to="{ name: 'TrekkingHistory' }">
+    Trekking History
+    </router-link>
+  </li>
 </template>
