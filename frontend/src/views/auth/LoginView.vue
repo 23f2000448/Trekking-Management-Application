@@ -1,37 +1,3 @@
-<script setup>
-    import { ref } from 'vue';
-    import { useRouter } from 'vue-router';
-    import { useAuthStore } from '@/stores/auth.js';
-    import { apiFetch } from '@/services/api';
-
-    const router = useRouter();
-    const authStore = useAuthStore();
-    const email = ref('');
-    const password = ref('');
-    const errorMessage = ref('');
-
-    async function login() {
-        errorMessage.value = '';
-
-        const response = await apiFetch('/api/auth/login', {
-            method: 'POST',
-            body: JSON.stringify({
-            email: email.value,
-            password: password.value,
-            }),
-        });
-
-        const data = await response.json();
-
-        if (response.ok) {
-            authStore.login(data.token, data.user)
-            router.push(`/${data.user.role}/dashboard`)
-        } else {
-          errorMessage.value = data.error;
-        }
-    };
-</script>
-
 <template>
   <div class="min-vh-100 d-flex align-items-center justify-content-center bg-light">
     <div class="card shadow-sm" style="width: 420px;">
@@ -65,3 +31,44 @@
     </div>
   </div>
 </template>
+
+
+<script setup>
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
+
+import { apiFetch } from '@/services/api';
+import { useAuthStore } from '@/stores/auth.js';
+
+const router = useRouter();
+const authStore = useAuthStore();
+
+const email = ref('');
+const password = ref('');
+const errorMessage = ref('');
+
+async function login() {
+  errorMessage.value = '';
+
+  try {
+    const response = await apiFetch('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: email.value,
+        password: password.value,
+      }),
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      errorMessage.value = data.error || 'Login failed. Please try again.';
+      return;
+    }
+
+    authStore.login(data.token, data.user);
+    router.push(`/${data.user.role}/dashboard`);
+  } catch (err) {
+    errorMessage.value = 'Something went wrong. Please try again.';
+  }
+}
+</script>
