@@ -161,20 +161,24 @@ def update_trek(id):
     trek.location = data.get("location", trek.location)
     trek.staff_id = data.get("staff_id", trek.staff_id)
     trek.duration = data.get("duration", trek.duration)
-    trek.slots = int(data.get("slots", trek.slots))
+    
+    try:
+        trek.slots = int(data.get("slots", trek.slots))
 
-    if data.get("startDate"):
-        trek.start_date = date.fromisoformat(data["startDate"])
+        if data.get("startDate"):
+            trek.start_date = date.fromisoformat(data["startDate"])
 
-    if data.get("endDate"):
-        trek.end_date = date.fromisoformat(data["endDate"])
+        if data.get("endDate"):
+            trek.end_date = date.fromisoformat(data["endDate"])
 
-    if data.get("status"):
-        trek.status = TrekStatus(data["status"])
+        if data.get("status"):
+            trek.status = TrekStatus(data["status"])
 
-    if data.get("difficulty"):
-        trek.difficulty = TrekDifficulty(data["difficulty"])
-
+        if data.get("difficulty"):
+            trek.difficulty = TrekDifficulty(data["difficulty"])
+    except (ValueError, TypeError):
+        return jsonify({"error": "Invalid date, status, difficulty, or slots."}), 400
+    
     db.session.commit()
 
     return jsonify({"message": "Trek updated successfully"}), 200
