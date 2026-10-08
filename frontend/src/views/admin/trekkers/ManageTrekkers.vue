@@ -19,6 +19,12 @@
       {{ error }}
     </div>
 
+    <div v-if="isLoading" class="text-center my-4">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
     <div class="card shadow-sm">
       <div class="card-body p-0">
         <TrekkerTable
@@ -50,17 +56,20 @@ async function loadTrekkers(searchTerm) {
   error.value = null;
 
   try {
+
+    await new Promise(resolve => setTimeout(resolve, 700)) //only for local demo - remove in production
+
     const response = await apiFetch(
       `/api/admin/trekkers?search=${searchTerm}`
     );
-
-    if (response.ok) {
-      trekkers.value = await response.json();
+    
+    const data = await response.json();
+    if (!response.ok) {
+      error.value = data.error || 'Could not load trekkers.';
       return;
     }
 
-    const data = await response.json();
-    error.value = data.error || 'Could not load trekkers.';
+    trekkers.value = data;
   } catch (e) {
     error.value = 'Could not connect to the server.';
   } finally {
@@ -81,22 +90,14 @@ async function toggleTrekkerStatus(id) {
       }
     );
 
-    if (response.ok) {
-      const data = await response.json();
-
-      const trekker = trekkers.value.find(
-        (trekker) => trekker.id === trekkerId
-      );
-
-      if (trekker) {
-        trekker.status = data.new_status;
-      }
-
+    const data = await response.json();
+    if (!response.ok) {
+      error.value = data.error || 'Could not update trekker status.';
       return;
     }
 
-    const data = await response.json();
-    error.value = data.error || 'Could not update trekker status.';
+    const trekker = trekkers.value.find((trekker) => trekker.id === trekkerId);
+    if (trekker) trekker.status = data.new_status;
   } catch (e) {
     error.value = 'Could not connect to the server.';
   }

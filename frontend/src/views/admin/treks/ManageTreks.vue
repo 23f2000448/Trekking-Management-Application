@@ -25,6 +25,12 @@
       {{ error }}
     </div>
 
+    <div v-if="isLoading" class="text-center my-4">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
     <div class="card shadow-sm">
       <div class="card-body p-0">
         <TrekTable
@@ -61,6 +67,9 @@ async function loadTreks(searchTerm) {
   error.value = null;
 
   try {
+
+    await new Promise(resolve => setTimeout(resolve, 700)) //added for local demo only - remove in production.
+
     const response = await apiFetch(
       `/api/admin/treks?search=${searchTerm}`
     );

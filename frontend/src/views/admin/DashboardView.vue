@@ -1,3 +1,37 @@
+<template>
+  <AppLayout>
+
+    <template #sidebar>
+      <AdminSidebar />
+    </template>
+
+    <template #page-title>Dashboard</template>
+
+    <div v-if="error" class="alert alert-danger" role="alert">
+      {{ error }}
+    </div>
+
+    <div v-if="isLoading" class="text-center my-4">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-3" v-for="stat in stats" :key="stat.key">
+        <StatCard :title="stat.title" :value="dashboard[stat.key]" />
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header">Recent Bookings</div>
+      <div class="card-body text-muted">No bookings yet.</div>
+    </div>
+
+  </AppLayout>
+</template>
+
+
 <script setup>
 import { ref, onMounted } from "vue";
 import { apiFetch } from '@/services/api.js';
@@ -44,15 +78,18 @@ async function loadDashboard() {
   error.value = null;
   
   try {
-    const response = await apiFetch("/api/admin/dashboard");
 
-    if (response.ok) {
-      dashboard.value = await response.json();
+    await new Promise(resolve => setTimeout(resolve, 700)) // only for local demo - remove in production
+
+    const response = await apiFetch("/api/admin/dashboard");
+    
+    const data = await response.json();
+    if (!response.ok) {
+      error.value = data.error || 'Could not load dashboard.';
       return;
     }
     
-    const data = await response.json();
-    error.value = data.error || 'Could not load dashboard.';
+    dashboard.value = data;
   } catch (e) {
     error.value = 'Could not connect to the server.';
   } finally {
@@ -62,31 +99,3 @@ async function loadDashboard() {
 
 onMounted(loadDashboard);
 </script>
-
-
-<template>
-  <AppLayout>
-
-    <template #sidebar>
-      <AdminSidebar />
-    </template>
-
-    <template #page-title>Dashboard</template>
-
-    <div v-if="error" class="alert alert-danger" role="alert">
-      {{ error }}
-    </div>
-
-    <div class="row g-3 mb-4">
-      <div class="col-md-3" v-for="stat in stats" :key="stat.key">
-        <StatCard :title="stat.title" :value="dashboard[stat.key]" />
-      </div>
-    </div>
-
-    <div class="card shadow-sm">
-      <div class="card-header">Recent Bookings</div>
-      <div class="card-body text-muted">No bookings yet.</div>
-    </div>
-
-  </AppLayout>
-</template>

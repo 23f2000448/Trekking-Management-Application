@@ -35,6 +35,12 @@
       {{ error }}
     </div>
 
+    <div v-if="isLoading" class="text-center my-4">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
     <div class="card shadow-sm">
       <div class="card-body p-0">
         <BookingTable :bookings="bookings" />
@@ -62,17 +68,20 @@ async function loadBookings(selectedStatus) {
   error.value = null;
 
   try {
+
+    await new Promise(resolve => setTimeout(resolve, 700))
+
     const response = await apiFetch(
       `/api/admin/bookings?status=${selectedStatus}`
     );
 
-    if (response.ok) {
-      bookings.value = await response.json();
+    const data = await response.json();
+    if (!response.ok) {
+      error.value = data.error || 'Could not load bookings.';
       return;
     }
-
-    const data = await response.json();
-    error.value = data.error || 'Could not load bookings.';
+    
+    bookings.value = data;
   } catch (e) {
     error.value = 'Could not connect to the server.';
   } finally {
