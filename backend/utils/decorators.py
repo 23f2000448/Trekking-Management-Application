@@ -19,7 +19,7 @@ def staff_required(fn):
     def wrapper(*args, **kwargs):
         verify_jwt_in_request()
         claims = get_jwt()
-        if claims.get("role") not in ("admin", "staff"):
+        if claims.get("role") != "staff":
             return jsonify({"error": "Staff access required."}), 403
         return fn(*args, **kwargs)
     return wrapper
