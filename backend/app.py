@@ -5,6 +5,7 @@ from flask_jwt_extended import JWTManager
 from models import db
 from routes.auth import auth_bp
 from routes.admin import admin_bp
+from routes.staff import staff_bp
 
 load_dotenv()
 
@@ -22,6 +23,7 @@ def create_app():
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(staff_bp)
 
     with app.app_context():
         db.create_all()
