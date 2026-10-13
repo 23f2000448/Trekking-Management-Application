@@ -32,7 +32,7 @@ import { ref, onMounted } from "vue";
 import { apiFetch } from "@/services/api.js";
 import AppLayout from "@/components/AppLayout.vue";
 import AdminSidebar from "@/components/admin/AdminSidebar.vue";
-import TrekkingHistoryTable from "@/components/admin/history/TrekkingHistoryTable.vue";
+import TrekkingHistoryTable from "@/components/admin/TrekkingHistoryTable.vue";
 
 
 const history = ref([]);
