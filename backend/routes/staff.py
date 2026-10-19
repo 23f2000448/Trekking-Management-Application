@@ -1,7 +1,6 @@
-from flask import Blueprint, g, jsonify
-from models import BookingStatus
+from flask import Blueprint, g, jsonify, request
+from models import db, BookingStatus, Trek, TrekStatus 
 from services.staff_service import get_staff_by_user_id
-
 from utils.decorators import staff_required
 
 staff_bp = Blueprint("staff", __name__, url_prefix="/api/staff")
@@ -22,14 +21,89 @@ def dashboard():
                 "id": trek.id,
                 "name": trek.name,
                 "location": trek.location,
-                "slots":trek.slots,
+                "slots": trek.slots,
                 "registered_count": sum(
                     1 for b in trek.bookings if b.status != BookingStatus.CANCELLED
                 ),
                 "status": trek.status.value,
-                "start_date":trek.start_date.isoformat(),
-                "end_date":trek.end_date.isoformat(),
+                "start_date": trek.start_date.isoformat(),
+                "end_date": trek.end_date.isoformat(),
             }
             for trek in staff.assigned_treks
         ]
     }), 200
+
+
+@staff_bp.route("/treks/<int:id>", methods=["GET"])
+@staff_required
+def get_trek_detail(id):
+    staff = get_staff_by_user_id(g.current_user_id)
+    if not staff:
+        return jsonify({"error": "Staff not found"}), 404
+
+    trek = db.session.get(Trek, id)
+    if not trek:
+        return jsonify({"error": "Trek not found"}), 404
+
+    if trek.staff_id != staff.id:
+        return jsonify({"error": "You are not assigned to this trek"}), 403
+
+    participants = [
+        {
+            "booking_id": b.id,
+            "user_name": b.user.name,
+            "user_email": b.user.email,
+            "booking_date": b.booking_date.isoformat(),
+            "status": b.status.value,
+        }
+        for b in trek.bookings
+        if b.status != BookingStatus.CANCELLED
+    ]
+
+    return jsonify({
+        "id": trek.id,
+        "name": trek.name,
+        "location": trek.location,
+        "difficulty": trek.difficulty.value,
+        "slots": trek.slots,
+        "status": trek.status.value,
+        "start_date": trek.start_date.isoformat(),
+        "end_date": trek.end_date.isoformat(),
+        "registered_count": len(participants),
+        "participants": participants,
+    }), 200
+
+
+@staff_bp.route("/treks/<int:id>", methods=["PUT"])
+@staff_required
+def update_trek(id):
+    staff = get_staff_by_user_id(g.current_user_id)
+    if not staff:
+        return jsonify({"error": "Staff not found"}), 404
+
+    trek = db.session.get(Trek, id)
+    if not trek:
+        return jsonify({"error": "Trek not found"}), 404
+
+    if trek.staff_id != staff.id:
+        return jsonify({"error": "You are not assigned to this trek"}), 403
+
+    data = request.get_json(silent=True)
+    if not data:
+        return jsonify({"error": "Request body must be JSON"}), 400
+
+    if "slots" in data:
+        try:
+            trek.slots = int(data["slots"])
+        except (ValueError, TypeError):
+            return jsonify({"error": "Slots must be an integer"}), 400
+
+    if "status" in data:
+        try:
+            trek.status = TrekStatus(data["status"])
+        except ValueError:
+            return jsonify({"error": f"Invalid status. Choose from: {[s.value for s in TrekStatus]}"}), 400
+
+    db.session.commit()
+
+    return jsonify({"message": "Trek updated successfully"}), 200

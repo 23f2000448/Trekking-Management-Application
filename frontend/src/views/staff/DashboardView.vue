@@ -36,18 +36,20 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
 
-import { apiFetch } from '@/services/api.js'
-import AppLayout from '@/components/AppLayout.vue'
-import StatCard from '@/components/admin/StatCard.vue'
-import StaffSidebar from '@/components/staff/StaffSidebar.vue'
-import AssignedTreksTable from '@/components/staff/AssignedTreksTable.vue'
+import { apiFetch } from '@/services/api.js';
+import AppLayout from '@/components/AppLayout.vue';
+import StatCard from '@/components/admin/StatCard.vue';
+import StaffSidebar from '@/components/staff/StaffSidebar.vue';
+import AssignedTreksTable from '@/components/staff/AssignedTreksTable.vue';
 
-const assignedTreks = ref([])
-const error = ref(null)
-const isLoading = ref(false)
-const name = ref('')
+const router = useRouter();
+const assignedTreks = ref([]);
+const error = ref(null);
+const isLoading = ref(false);
+const name = ref('');
 
 const stats = computed(() => [
   { title: 'Assigned Treks', value: assignedTreks.value.length },
@@ -62,33 +64,30 @@ const stats = computed(() => [
 ])
 
 async function loadDashboard() {
-  isLoading.value = true
-  error.value = null
+  isLoading.value = true;
+  error.value = null;
 
   try {
-    await new Promise((resolve) => setTimeout(resolve, 700)) // only for local demo - remove in production
-
-    const response = await apiFetch('/api/staff/dashboard')
+    
+    const response = await apiFetch('/api/staff/dashboard');
 
     const data = await response.json()
     if (!response.ok) {
       error.value = data.error || 'Could not load dashboard.'
-      return
+      return;
     }
 
-    assignedTreks.value = data.assigned_treks
-    name.value = data.name
+    assignedTreks.value = data.assigned_treks;
+    name.value = data.name;
   } catch (e) {
     error.value = 'Could not connect to the server.'
   } finally {
-    isLoading.value = false
+    isLoading.value = false;
   }
 }
 
 function manageTrek(id) {
-  // TODO: push to the staff trek-detail route once it exists, e.g.
-  // router.push({ name: 'StaffTrekDetail', params: { id } })
-  console.log('manage trek', id)
+  router.push({ name: 'StaffTrekDetail', params: { id } });
 }
 
 onMounted(loadDashboard)
