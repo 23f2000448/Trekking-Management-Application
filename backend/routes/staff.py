@@ -138,3 +138,45 @@ def update_trek(id):
     db.session.commit()
 
     return jsonify({"message": "Trek updated successfully"}), 200
+
+@staff_bp.route("/treks/<int:id>/complete", methods=["PUT"])
+@staff_required
+def complete_trek(id):
+    staff = get_staff_by_user_id(g.current_user_id)
+
+    if not staff:
+        return jsonify({"error": "Staff not found"}), 404
+
+    trek = db.session.get(Trek, id)
+
+    if not trek:
+        return jsonify({"error": "Trek not found"}), 404
+
+    if trek.staff_id != staff.id:
+        return jsonify({
+            "error": "You are not assigned to this trek"
+        }), 403
+
+    if trek.status != TrekStatus.CLOSED:
+        return jsonify({
+            "error": "Close the trek before marking it as completed"
+        }), 400
+
+    try:
+        trek.status = TrekStatus.COMPLETED
+
+        for booking in trek.bookings:
+            if booking.status == BookingStatus.BOOKED:
+                booking.status = BookingStatus.COMPLETED
+
+        db.session.commit()
+
+    except Exception:
+        db.session.rollback()
+        return jsonify({
+            "error": "Failed to complete trek"
+        }), 500
+
+    return jsonify({
+        "message": "Trek and its active bookings marked as completed"
+    }), 200
