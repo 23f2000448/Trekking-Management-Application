@@ -74,6 +74,7 @@ def get_trek_detail(id):
     }), 200
 
 
+
 @staff_bp.route("/treks/<int:id>", methods=["PUT"])
 @staff_required
 def update_trek(id):
@@ -89,20 +90,50 @@ def update_trek(id):
         return jsonify({"error": "You are not assigned to this trek"}), 403
 
     data = request.get_json(silent=True)
-    if not data:
-        return jsonify({"error": "Request body must be JSON"}), 400
+    if not isinstance(data, dict) or not data:
+        return jsonify({"error": "Request body must be a non-empty JSON object"}), 400
 
     if "slots" in data:
-        try:
-            trek.slots = int(data["slots"])
-        except (ValueError, TypeError):
+        slots = data["slots"]
+
+        # bool is a subclass of int in Python so it may accept TnF as int which we don't want to.
+        if isinstance(slots, bool) or not isinstance(slots, int):
             return jsonify({"error": "Slots must be an integer"}), 400
+
+        if slots < 0:
+            return jsonify({"error": "Slots cannot be negative"}), 400
+
+        registered_count = sum(
+            1 for booking in trek.bookings
+            if booking.status != BookingStatus.CANCELLED
+        )
+
+        if slots < registered_count:
+            return jsonify({
+                "error": (
+                    f"Slots cannot be less than the "
+                    f"{registered_count} existing bookings"
+                )
+            }), 400
 
     if "status" in data:
         try:
-            trek.status = TrekStatus(data["status"])
-        except ValueError:
-            return jsonify({"error": f"Invalid status. Choose from: {[s.value for s in TrekStatus]}"}), 400
+            status = TrekStatus(data["status"])
+        except (ValueError, TypeError):
+            return jsonify({
+                "error": "Invalid status. Choose open or closed"
+            }), 400
+
+        if status not in (TrekStatus.OPEN, TrekStatus.CLOSED):
+            return jsonify({
+                "error": "Staff can only set trek status to open or closed"
+            }), 400
+
+    if "slots" in data:
+        trek.slots = data["slots"]
+
+    if "status" in data:
+        trek.status = status
 
     db.session.commit()
 
