@@ -1,7 +1,7 @@
 
 <template>
   <AppLayout>
-    
+
     <template #sidebar>
       <StaffSidebar />
     </template>
@@ -10,10 +10,7 @@
       Trek Details
     </template>
 
-    <button
-      class="btn btn-outline-secondary mb-3"
-      @click="router.back()"
-    >
+    <button class="btn btn-outline-secondary mb-3" @click="router.back()">
       &larr; Back
     </button>
 
@@ -47,19 +44,23 @@
           <TrekInfoCard :trek="trek" />
         </div>
 
-        <div class="col-md-7">
+        <div v-if="trek.status !== 'completed'" class="col-md-7">
           <TrekUpdateForm
             :trek="trek"
             :saving="isSaving"
             @update="updateTrek"
           />
         </div>
+      </div>
 
-        <div v-if="trek.status === 'closed'" class="mb-4">
-          <button class="btn btn-success" :disabled="isCompleting" @click="completeTrek">
-            {{ isCompleting ? 'Completing...' : 'Mark Trek as Completed' }}
-          </button>
-        </div>
+      <div v-if="trek.status === 'closed'" class="mb-4">
+        <button class="btn btn-success" :disabled="isCompleting" @click="completeTrek">
+          {{ isCompleting ? 'Completing...' : 'Mark Trek as Completed' }}
+        </button>
+      </div>
+
+      <div v-if="trek.status === 'completed'" class="alert alert-info mb-4">
+        This trek has been completed and can no longer be modified.
       </div>
 
       <ParticipantsTable :participants="trek.participants" />

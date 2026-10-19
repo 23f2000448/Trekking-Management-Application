@@ -180,3 +180,40 @@ def complete_trek(id):
     return jsonify({
         "message": "Trek and its active bookings marked as completed"
     }), 200
+
+@staff_bp.route("/profile", methods=["GET"])
+@staff_required
+def get_profile():
+    staff = get_staff_by_user_id(g.current_user_id)
+    if not staff:
+        return jsonify({"error": "Staff not found"}), 404
+
+    return jsonify({
+        "name": staff.user.name,
+        "email": staff.user.email,
+        "contact": staff.contact or "",
+        "experience": staff.experience or "",
+        "specialization": staff.specialization or "",
+        "status": staff.user.status.value,
+    }), 200
+
+@staff_bp.route("/profile", methods=["PUT"])
+@staff_required
+def update_profile():
+    staff = get_staff_by_user_id(g.current_user_id)
+    if not staff:
+        return jsonify({"error": "Staff not found"}), 404
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not data:
+        return jsonify({"error": "Request body must be a non-empty JSON object"}), 400
+
+    if "contact" in data:
+        staff.contact = (data["contact"] or "").strip()
+    if "experience" in data:
+        staff.experience = (data["experience"] or "").strip()
+    if "specialization" in data:
+        staff.specialization = (data["specialization"] or "").strip()
+
+    db.session.commit()
+    return jsonify({"message": "Profile updated successfully"}), 200
