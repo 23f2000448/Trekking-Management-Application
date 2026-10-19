@@ -1,6 +1,7 @@
 
 <template>
   <AppLayout>
+    
     <template #sidebar>
       <StaffSidebar />
     </template>
@@ -28,6 +29,7 @@
 
     <template v-else-if="trek">
       <h2 class="mb-1">{{ trek.name }}</h2>
+
       <p class="text-muted mb-4">
         {{ trek.location }} — {{ trek.difficulty }}
       </p>
@@ -52,10 +54,17 @@
             @update="updateTrek"
           />
         </div>
+
+        <div v-if="trek.status === 'closed'" class="mb-4">
+          <button class="btn btn-success" :disabled="isCompleting" @click="completeTrek">
+            {{ isCompleting ? 'Completing...' : 'Mark Trek as Completed' }}
+          </button>
+        </div>
       </div>
 
       <ParticipantsTable :participants="trek.participants" />
     </template>
+
   </AppLayout>
 </template>
 
@@ -79,6 +88,7 @@ const error = ref('');
 const successMsg = ref('');
 const loading = ref(true);
 const isSaving = ref(false);
+const isCompleting = ref(false);
 
 async function fetchTrek() {
   loading.value = true;
@@ -102,7 +112,6 @@ async function fetchTrek() {
     loading.value = false;
   }
 }
-
 
 async function updateTrek(changes) {
   error.value = '';
@@ -131,6 +140,41 @@ async function updateTrek(changes) {
     error.value = 'Could not connect to the server.';
   } finally {
     isSaving.value = false;
+  }
+}
+
+async function completeTrek() {
+  const confirmed = window.confirm(
+    'Mark this trek and its active bookings as completed?',
+  );
+
+  if (!confirmed) return;
+
+  error.value = '';
+  successMsg.value = '';
+  isCompleting.value = true;
+
+  try {
+    const response = await apiFetch(
+      `/api/staff/treks/${route.params.id}/complete`,
+      { method: 'PUT' },
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      error.value = data.error || 'Failed to complete trek.';
+      return;
+    }
+
+    successMsg.value =
+      data.message || 'Trek completed successfully.';
+
+    await fetchTrek();
+  } catch {
+    error.value = 'Could not connect to the server.';
+  } finally {
+    isCompleting.value = false;
   }
 }
 
