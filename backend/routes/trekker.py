@@ -1,0 +1,164 @@
+from flask import Blueprint, g, jsonify, request
+from models import Booking, BookingStatus, Trekker, Trek, TrekStatus, db
+
+from utils.decorators import trekker_required
+
+trekker_bp = Blueprint("trekker", __name__, url_prefix="/api/trekker")
+
+
+def get_trekker_by_user_id(user_id):
+    return Trekker.query.filter_by(user_id=user_id).first()
+
+
+@trekker_bp.route("/profile", methods=["GET"])
+@trekker_required
+def get_profile():
+    trekker = get_trekker_by_user_id(g.current_user_id)
+    if not trekker:
+        return jsonify({"error": "Trekker not found"}), 404
+
+    return jsonify({
+        "name": trekker.user.name,
+        "email": trekker.user.email,
+        "contact": trekker.contact or "",
+    }), 200
+
+
+@trekker_bp.route("/profile", methods=["PUT"])
+@trekker_required
+def update_profile():
+    trekker = get_trekker_by_user_id(g.current_user_id)
+    if not trekker:
+        return jsonify({"error": "Trekker not found"}), 404
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not data:
+        return jsonify({"error": "Request body must be a non-empty JSON object"}), 400
+
+    if "contact" in data:
+        trekker.contact = (data["contact"] or "").strip()
+
+    db.session.commit()
+    return jsonify({"message": "Profile updated successfully"}), 200
+
+
+@trekker_bp.route("/treks", methods=["GET"])
+@trekker_required
+def list_treks():
+    query = Trek.query.filter_by(status=TrekStatus.OPEN)
+
+    search = request.args.get("search", "").strip()
+    difficulty = request.args.get("difficulty", "").strip().lower()
+    location = request.args.get("location", "").strip()
+    duration = request.args.get("duration", "").strip()
+
+    if search:
+        query = query.filter(Trek.name.ilike(f"%{search}%"))
+    if difficulty:
+        query = query.filter(Trek.difficulty.ilike(f"%{difficulty}%") if hasattr(Trek.difficulty, 'ilike') else Trek.difficulty == difficulty)
+    if location:
+        query = query.filter(Trek.location.ilike(f"%{location}%"))
+    if duration and duration.isdigit():
+        query = query.filter(Trek.duration == int(duration))
+
+    booked_trek_ids = {
+        b.trek_id for b in Booking.query.filter_by(
+            user_id=g.current_user_id
+        ).all()
+        if b.status != BookingStatus.CANCELLED
+    }
+
+    treks = query.all()
+
+    return jsonify([
+        {
+            "id": t.id,
+            "name": t.name,
+            "location": t.location,
+            "difficulty": t.difficulty.value,
+            "duration": t.duration,
+            "slots": t.slots,
+            "available_slots": t.slots - sum(
+                1 for b in t.bookings if b.status != BookingStatus.CANCELLED
+            ),
+            "start_date": t.start_date.isoformat(),
+            "end_date": t.end_date.isoformat(),
+            "already_booked": t.id in booked_trek_ids,
+        }
+        for t in treks
+    ]), 200
+
+
+@trekker_bp.route("/treks/<int:id>/book", methods=["POST"])
+@trekker_required
+def book_trek(id):
+    trek = db.session.get(Trek, id)
+    if not trek:
+        return jsonify({"error": "Trek not found"}), 404
+
+    if trek.status != TrekStatus.OPEN:
+        return jsonify({"error": "This trek is not open for booking"}), 400
+
+    existing = Booking.query.filter_by(
+        user_id=g.current_user_id, trek_id=id
+    ).first()
+    if existing and existing.status != BookingStatus.CANCELLED:
+        return jsonify({"error": "You have already booked this trek"}), 409
+
+    active_bookings = sum(
+        1 for b in trek.bookings if b.status != BookingStatus.CANCELLED
+    )
+    if active_bookings >= trek.slots:
+        return jsonify({"error": "No slots available for this trek"}), 400
+
+    if existing and existing.status == BookingStatus.CANCELLED:
+        existing.status = BookingStatus.BOOKED
+        db.session.commit()
+    else:
+        booking = Booking(user_id=g.current_user_id, trek_id=id)
+        db.session.add(booking)
+        db.session.commit()
+
+    return jsonify({"message": "Trek booked successfully"}), 201
+
+
+@trekker_bp.route("/bookings", methods=["GET"])
+@trekker_required
+def get_bookings():
+    bookings = Booking.query.filter_by(user_id=g.current_user_id).all()
+
+    return jsonify([
+        {
+            "id": b.id,
+            "trek_id": b.trek.id,
+            "trek_name": b.trek.name,
+            "location": b.trek.location,
+            "difficulty": b.trek.difficulty.value,
+            "start_date": b.trek.start_date.isoformat(),
+            "end_date": b.trek.end_date.isoformat(),
+            "booking_date": b.booking_date.isoformat(),
+            "status": b.status.value,
+            "trek_status": b.trek.status.value,
+        }
+        for b in bookings
+    ]), 200
+
+
+@trekker_bp.route("/bookings/<int:id>/cancel", methods=["PUT"])
+@trekker_required
+def cancel_booking(id):
+    booking = db.session.get(Booking, id)
+
+    if not booking:
+        return jsonify({"error": "Booking not found"}), 404
+
+    if booking.user_id != g.current_user_id:
+        return jsonify({"error": "You do not own this booking"}), 403
+
+    if booking.status != BookingStatus.BOOKED:
+        return jsonify({"error": "Only active bookings can be cancelled"}), 400
+
+    booking.status = BookingStatus.CANCELLED
+    db.session.commit()
+
+    return jsonify({"message": "Booking cancelled successfully"}), 200

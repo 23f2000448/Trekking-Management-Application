@@ -32,6 +32,7 @@ def role_required(role, *, store_identity=False): #argument after * must be pass
 
 admin_required = role_required("admin")
 staff_required = role_required("staff", store_identity=True)
+trekker_required = role_required("trekker", store_identity=True)
 
 
 """
