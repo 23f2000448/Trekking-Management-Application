@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { P } from 'vue-router/dist/index-D7ja2BKs.js'
 
 const routes = [
   {
@@ -30,6 +31,11 @@ const routes = [
         path: 'dashboard',
         name: 'TrekkerDashboard',
         component: () => import('@/views/trekker/DashboardView.vue'),
+      },
+      {
+        path: 'profile',
+        name: 'TrekkerProfile',
+        component: () => import('@/views/trekker/ProfileView.vue'),
       },
     ],
   },
