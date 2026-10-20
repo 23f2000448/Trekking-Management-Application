@@ -115,6 +115,11 @@ const routes = [
         path: 'treks/:id',
         name: 'StaffTrekDetail',
         component: () => import('@/views/staff/TrekDetailView.vue'),
+      },
+      {
+        path: 'profile',
+        name: 'StaffProfile',
+        component: () => import ('@/views/staff/ProfileView.vue'),
       }
     ],
   },
