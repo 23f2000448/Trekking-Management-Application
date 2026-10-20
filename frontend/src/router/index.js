@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { P } from 'vue-router/dist/index-D7ja2BKs.js'
 
 const routes = [
   {
