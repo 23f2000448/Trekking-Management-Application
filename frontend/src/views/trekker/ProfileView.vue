@@ -1,0 +1,116 @@
+<template>
+  <AppLayout>
+
+    <template #sidebar>
+      <TrekkerSidebar />
+    </template>
+
+    <template #page-title>My Profile</template>
+
+    <div v-if="loading" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
+    <div v-else class="row justify-content-center">
+      <div class="col-md-6">
+        <div v-if="error" class="alert alert-danger">{{ error }}</div>
+        <div v-if="successMsg" class="alert alert-success">{{ successMsg }}</div>
+
+        <div class="card shadow-sm mb-4">
+          <div class="card-body">
+            <h5 class="card-title mb-3">Account Info</h5>
+            <p class="mb-1"><strong>Name:</strong> {{ profile.name }}</p>
+            <p class="mb-0"><strong>Email:</strong> {{ profile.email }}</p>
+          </div>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title mb-3">Contact Details</h5>
+            <form @submit.prevent="saveProfile">
+              <div class="mb-3">
+                <label class="form-label">Contact Number</label>
+                <input
+                  type="tel"
+                  class="form-control"
+                  v-model="form.contact"
+                  placeholder="e.g. 9876543210"
+                />
+              </div>
+              <button type="submit" class="btn btn-primary" :disabled="saving">
+                {{ saving ? 'Saving...' : 'Save Changes' }}
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+  </AppLayout>
+</template>
+
+<script setup>
+import { reactive, ref, onMounted } from 'vue';
+import { apiFetch } from '@/services/api.js';
+import AppLayout from '@/components/AppLayout.vue';
+import TrekkerSidebar from '@/components/trekker/TrekkerSidebar.vue';
+
+const profile = ref({});
+const form = reactive({ contact: '' });
+const loading = ref(true);
+const saving = ref(false);
+const error = ref('');
+const successMsg = ref('');
+
+async function fetchProfile() {
+  loading.value = true;
+  error.value = '';
+
+  try {
+    const response = await apiFetch('/api/trekker/profile');
+    const data = await response.json();
+
+    if (!response.ok) {
+      error.value = data.error || 'Failed to load profile.';
+      return;
+    }
+
+    profile.value = data;
+    form.contact = data.contact;
+  } catch {
+    error.value = 'Could not connect to the server.';
+  } finally {
+    loading.value = false;
+  }
+}
+
+async function saveProfile() {
+  error.value = '';
+  successMsg.value = '';
+  saving.value = true;
+
+  try {
+    const response = await apiFetch('/api/trekker/profile', {
+      method: 'PUT',
+      body: JSON.stringify({ contact: form.contact }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      error.value = data.error || 'Update failed.';
+      return;
+    }
+
+    successMsg.value = data.message || 'Profile updated successfully.';
+  } catch {
+    error.value = 'Could not connect to the server.';
+  } finally {
+    saving.value = false;
+  }
+}
+
+onMounted(fetchProfile);
+</script>
