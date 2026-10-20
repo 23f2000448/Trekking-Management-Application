@@ -66,6 +66,17 @@
             </div>
           </div>
 
+          <div v-if="isEdit" class="mb-3">
+            <label class="form-label">Trek Status</label>
+            <select class="form-select" v-model="data.status">
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="open">Open</option>
+              <option value="closed">Closed</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+
           <div class="row">
             <div class="col mb-3">
               <label class="form-label">Start Date</label>
@@ -115,6 +126,7 @@ const data = reactive({
   slots: '',
   startDate: '',
   endDate: '',
+  status: '',
 });
 
 const assignedStaffName = ref('');
@@ -151,6 +163,7 @@ async function getTrek() {
     data.slots = result.slots;
     data.startDate = result.startDate;
     data.endDate = result.endDate;
+    data.status = result.staus;
   } catch (e) {
     loadError.value = 'Could not connect to the server.';
   }
