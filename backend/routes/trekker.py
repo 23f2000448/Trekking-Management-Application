@@ -1,6 +1,7 @@
 from flask import Blueprint, g, jsonify, request
 from models import Booking, BookingStatus, Trekker, Trek, TrekStatus, db
 
+
 from utils.decorators import trekker_required
 
 trekker_bp = Blueprint("trekker", __name__, url_prefix="/api/trekker")
@@ -162,3 +163,19 @@ def cancel_booking(id):
     db.session.commit()
 
     return jsonify({"message": "Booking cancelled successfully"}), 200
+
+
+@trekker_bp.route("/export-history", methods=["POST"])
+@trekker_required
+def export_history():
+    from tasks import export_trekking_history 
+    #import inside the function? To avoid circular imports at module load time
+
+    # .delay(user_id) queues the task
+    # The worker runs it in background and emails the CSV
+    task = export_trekking_history.delay(g.current_user_id)
+
+    return jsonify({
+        "message": "Export started. You will receive an email shortly.",
+        "task_id": task.id
+    }), 202  # 202 = Accepted (not 200, because work is still in progress)

@@ -24,6 +24,16 @@
         <StatCard :title="stat.title" :value="stat.value" />
       </div>
     </div>
+    
+    <div class="d-flex justify-content-end mb-3">
+      <div v-if="exportMessage" class="alert alert-success py-2 me-3 mb-0">
+        {{ exportMessage }}
+      </div>
+    
+      <button class="btn btn-outline-secondary btn-sm" :disabled="isExporting" @click="exportHistory">
+        {{ isExporting ? 'Exporting...' : 'Export My History' }}
+      </button>
+    </div>
 
     <AvailableTreksTable
       :treks="treks"
@@ -55,6 +65,8 @@ const isLoading = ref(false);
 const error = ref('');
 const bookingId = ref(null);
 const cancellingId = ref(null);
+const isExporting = ref(false);
+const exportMessage = ref('');
 
 const stats = computed(() => [
   { title: 'Available Treks', value: treks.value.length },
@@ -150,6 +162,29 @@ async function cancelBooking(id) {
   } finally {
     cancellingId.value = null;
   }
+}
+
+async function exportHistory() {
+  isExporting.value = true;
+  exportMessage.value = '';
+
+  try {
+    const response = await apiFetch('/api/trekker/export-history', {
+      method: 'POST',
+    })
+    const data = await response.json()
+
+    if (!response.ok) {
+      error.value = data.error || 'Export failed.';
+      return;
+    }
+    exportMessage.value = data.message;
+  } catch {
+    error.value = 'Could not connect to the server.';
+  } finally {
+    isExporting.value = false;
+  }
+
 }
 
 onMounted(loadData);
