@@ -48,6 +48,7 @@ def create_app():
 app = create_app()
 celery = make_celery(app)
 celery.conf.beat_schedule = CELERYBEAT_SCHEDULE
+celery.conf.broker_connection_retry_on_startup = True
 celery.conf.timezone = "Asia/Kolkata"
 
 if __name__ == "__main__":
