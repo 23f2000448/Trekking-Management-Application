@@ -475,8 +475,11 @@ def delete_staff(id):
 
     if not staff:
         return jsonify({"error": "Staff not found"}), 404
-        
+
+    user = staff.user
     db.session.delete(staff)
+    db.session.flush()
+    db.session.delete(user)
     db.session.commit()
     return jsonify({"message": "Staff deleted successfully"}), 200
 
