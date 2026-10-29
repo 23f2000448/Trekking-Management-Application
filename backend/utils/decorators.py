@@ -72,4 +72,20 @@ so it should be used where it provides a meaningful boundary, reuse, or testabil
 Revisit this decision if the application becomes small enough that the extra abstraction no longer provides a clear benefit,
 or if a deliberately shared authenticated-user context becomes necessary.
 
+Revision note: This project initially used staff_service.py as a service layer,
+following the decision documented above. After completing the application,
+the service was removed and the helper function was moved inline into staff.py,
+consistent with how trekker.py was already written.
+
+The reason: the service contained a single function wrapping a single SQLAlchemy
+query with no shared business logic, no reuse across routes, and no testability
+benefit at this scale. The abstraction added a file and an import with no
+meaningful return. The decorator's responsibility (authentication and identity)
+remained unchanged,
+this revision only affected where the one helper function lives.
+
+This comment is kept to document the design decision and its reversal,
+since both the reasoning for using a service layer and the reasoning for
+removing it are worth understanding.
+
 """
