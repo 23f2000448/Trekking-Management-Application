@@ -470,7 +470,7 @@ def update_staff(id):
     if contact and len(contact) != 10:
         return jsonify({"error": "Contact must be exactly 10 digits."}), 400
 
-    staff.contact = (contact, staff.contact)
+    staff.contact = contact if contact else staff.contact
 
     if data.get("password"):
         staff.user.password_hash = generate_password_hash(data["password"])
