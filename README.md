@@ -1,6 +1,6 @@
 # Trekking Management Application – V2
 
-A full-stack web application for managing trekking activities — trek creation, staff assignment, slot management, bookings, and automated reporting — with role-based access for three user types.
+A full-stack web application for managing trekking activities trek creation, staff assignment, slot management, bookings, and automated reporting with role-based access for three user types.
 
 **Stack:** Flask · Vue 3 · SQLite · Redis · Celery · Bootstrap 5
 
@@ -18,13 +18,13 @@ A full-stack web application for managing trekking activities — trek creation,
 
 ## Features
 
-- JWT-based authentication with role-based route guards
-- Admin dashboard with stats, trek/staff/user management, blacklisting
-- Staff dashboard restricted to assigned treks; can update slots, status, mark complete
-- Trekker dashboard with search/filter, booking, cancel, and history export
-- Overbooking and duplicate booking prevention
-- Redis caching for trek listings (5-min TTL, invalidated on booking/cancel)
-- Celery async jobs: daily reminders, monthly admin report, CSV export via email
+- JWT-based authentication with role-based route guards (Vue Router + Flask decorators)
+- Admin dashboard with stats, trek/staff/user management, and blacklisting
+- Staff dashboard restricted to assigned treks; can update slots, status, and mark complete
+- Trekker dashboard with search/filter, booking, cancellation, history, and CSV export
+- Overbooking and duplicate booking prevention enforced on the backend
+- Redis caching for trek listings with 5-minute TTL; cache invalidated on booking or cancellation
+- Celery async jobs: daily trek reminders, monthly admin report, and user-triggered CSV export via email
 
 ---
 
@@ -32,29 +32,38 @@ A full-stack web application for managing trekking activities — trek creation,
 
 ```
 ├── backend/
-│   ├── app.py                   # Flask app factory + Celery setup
-│   ├── models.py                # SQLAlchemy models (User, Trek, Booking, Staff, Trekker)
-│   ├── seed.py                  # Creates the Admin user
-│   ├── tasks.py                 # Celery tasks (reminders, report, CSV export)
-│   ├── cache.py                 # Redis cache client
+│   ├── app.py                   # Flask app factory and Celery setup
+│   ├── models.py                # SQLAlchemy models: User, Trekker, Staff, Trek, Booking
+│   ├── seed_fresh.py            # Seeds admin, 8 staff, 20 trekkers, 15 treks, ~60 bookings
+│   ├── tasks.py                 # Celery tasks: daily reminders, monthly report, CSV export
+│   ├── cache.py                 # Redis cache client (db=1)
 │   ├── celery_app.py            # Celery factory with Flask app context
-│   ├── celery_beat_schedule.py  # Scheduled job config
+│   ├── celery_beat_schedule.py  # Beat schedule: reminders at 08:00 IST, report on 1st of month
 │   ├── requirements.txt
 │   ├── .env.example
 │   ├── routes/
-│   │   ├── auth.py              # /api/auth — register, login
-│   │   ├── admin.py             # /api/admin — full management
-│   │   ├── staff.py             # /api/staff — assigned trek ops
-│   │   └── trekker.py          # /api/trekker — booking, history, export
-│   ├── services/
+│   │   ├── auth.py              # /api/auth — register (trekker only), login
+│   │   ├── admin.py             # /api/admin — full management endpoints
+│   │   ├── staff.py             # /api/staff — assigned trek operations
+│   │   └── trekker.py           # /api/trekker — booking, history, CSV export trigger
 │   └── utils/
-│       └── decorators.py        # Role-based access decorators
+│       └── decorators.py        # Role-based access decorators (admin_required, staff_required, trekker_required)
 └── frontend/
     └── src/
-        ├── views/               # Admin, Staff, Trekker views
-        ├── components/          # Role-specific UI components
-        ├── stores/              # Pinia auth store
-        └── router/              # Vue Router with role guards
+        ├── views/
+        │   ├── auth/            # LoginView, RegisterView
+        │   ├── admin/           # Dashboard, ManageTreks, ManageStaff, ManageTrekkers, ManageBookings, Reports, TrekkingHistory
+        │   ├── staff/           # DashboardView, TrekDetailView, ProfileView
+        │   └── trekker/         # DashboardView, ProfileView
+        ├── components/
+        │   ├── AppLayout.vue    # Shared layout wrapper
+        │   ├── admin/           # Trek, Staff, Trekker, Booking table components
+        │   ├── staff/           # Assigned treks table, participant list components
+        │   └── trekker/         # Available treks, bookings, history components
+        ├── stores/
+        │   └── auth.js          # Pinia store: token, role, user identity
+        └── router/
+            └── index.js         # Vue Router with per-role navigation guards
 ```
 
 ---
@@ -62,6 +71,7 @@ A full-stack web application for managing trekking activities — trek creation,
 ## Setup
 
 ### Prerequisites
+
 - Python 3.12+
 - Node.js 22+
 - Redis
@@ -71,38 +81,45 @@ A full-stack web application for managing trekking activities — trek creation,
 ```bash
 cd backend
 pip install -r requirements.txt
-cp .env.example .env      # set SECRET_KEY to any random string
-python seed.py            # creates admin user (run once)
-python app.py             # starts Flask on http://localhost:5000
+cp .env.example .env          # set SECRET_KEY to any random string
+python seed_fresh.py          # seeds all demo data — run once on a fresh db
+python app.py                 # starts Flask on http://localhost:5000
 ```
 
-### Background Jobs (separate terminals)
+### Background Jobs (in separate terminals)
 
 ```bash
-redis-server                                        # start Redis first
-celery -A app.celery worker --loglevel=info         # task worker
-celery -A app.celery beat   --loglevel=info         # scheduled jobs
+redis-server                                         # start Redis first
+celery -A app.celery worker --loglevel=info          # task worker
+celery -A app.celery beat   --loglevel=info          # scheduled jobs
 ```
 
-> Daily reminders run at 08:00 IST. Monthly report sends on the 1st of each month.  
-> Email uses a local SMTP server on port 1025 (e.g. [MailHog](https://github.com/mailhog/MailHog)) by default.
+> Daily reminders run at **08:00 IST** and are sent to trekkers whose trek starts within 3 days.  
+> Monthly activity report is sent to the admin on the **1st of every month at 09:00 IST**.  
+> Email uses a local SMTP server on port 1025 — [MailHog](https://github.com/mailhog/MailHog) works well for local testing.
 
 ### Frontend
 
 ```bash
 cd frontend
 npm install
-npm run dev               # starts Vue on http://localhost:5173
+npm run dev                   # starts Vue on http://localhost:5173
 ```
 
 ---
 
-## Admin Credentials
+## Default Credentials
 
-| Field | Value |
-|---|---|
-| Email | `admin@tma.com` |
-| Password | `admin@123` |
+These are created by `seed_fresh.py`. All staff share one password and all trekkers share one password this is demo data only.
+
+| Role    | Email                       | Password      |
+|---------|-----------------------------|---------------|
+| Admin   | `admin@tma.com`             | `admin@123`   |
+| Staff   | `arjun.mehta@tma.com`       | `staff@123`   |
+| Trekker | `aarav.gupta@gmail.com`     | `trekker@123` |
+
+All 8 staff accounts use `staff@123`. All 20 trekker accounts use `trekker@123`.  
+Full list of seeded emails is in `seed_fresh.py`.
 
 ---
 
@@ -114,3 +131,43 @@ See `backend/.env.example`:
 SECRET_KEY=your-secret-key-here
 FLASK_DEBUG=true
 ```
+
+---
+
+## API Overview
+
+| Prefix | Description |
+|---|---|
+| `POST /api/auth/register` | Register a new trekker account |
+| `POST /api/auth/login` | Login for any role; returns JWT |
+| `GET/POST/PUT/DELETE /api/admin/...` | Admin-only: treks, staff, trekkers, bookings |
+| `GET/PUT /api/staff/...` | Staff-only: assigned treks, participants, status updates |
+| `GET/POST/DELETE /api/trekker/...` | Trekker-only: browse treks, book, cancel, history, export |
+
+All protected routes require `Authorization: Bearer <token>` in the request header.
+
+---
+
+## Trek Status Flow
+
+```
+PENDING → APPROVED → OPEN → CLOSED → COMPLETED
+```
+
+| Status | Who sets it | Trekkers can book |
+|---|---|---|
+| PENDING | Admin (on creation) | No |
+| APPROVED | Admin | No |
+| OPEN | Staff | Yes |
+| CLOSED | Staff | No |
+| COMPLETED | Staff | No |
+
+---
+
+## Background Jobs
+
+| Job | Trigger | What it does |
+|---|---|---|
+| Daily Reminders | Celery Beat — 08:00 IST every day | Emails trekkers whose trek starts within 3 days |
+| Monthly Report | Celery Beat — 09:00 IST on the 1st | Emails admin an HTML report with trek and booking stats |
+| CSV Export | User-triggered from dashboard | Emails the trekker their full booking history as a CSV attachment |
