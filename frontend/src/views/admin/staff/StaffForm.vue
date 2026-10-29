@@ -36,7 +36,14 @@
 
           <div class="mb-3">
             <label class="form-label">Experience</label>
-            <input type="text" class="form-control" v-model="data.experience" required placeholder="e.g. 5 years">
+            <select class="form-select" v-model="data.experience">
+              <option value="" selected>Select experience (optional)</option>
+              <option value="0-1 years">0 - 1 years</option>
+              <option value="1-2 years">1 - 2 years</option>
+              <option value="3-5 years">3 - 5 years</option>
+              <option value="5-10 years">5 - 10 years</option>
+              <option value="10+ years">10+ years</option>
+            </select>
           </div>
 
           <div class="mb-3">
@@ -46,7 +53,15 @@
 
           <div class="mb-3">
             <label class="form-label">Contact Number</label>
-            <input type="tel" class="form-control" v-model="data.contact">
+            <input 
+              type="tel" 
+              class="form-control" 
+              v-model="data.contact"
+              pattern="[0-9]{10}"
+              maxlength="10"
+              placeholder="10-digit number"
+              @input="data.contact = data.contact.replace(/[^0-9]/g, '')"
+            >
           </div>
 
           <div class="d-flex gap-2">
