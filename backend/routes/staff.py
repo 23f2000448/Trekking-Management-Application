@@ -1,10 +1,11 @@
 from flask import Blueprint, g, jsonify, request
 from models import db, BookingStatus, Trek, TrekStatus 
-from services.staff_service import get_staff_by_user_id
 from utils.decorators import staff_required
 
 staff_bp = Blueprint("staff", __name__, url_prefix="/api/staff")
 
+def get_staff_by_user_id(user_id):
+    return Staff.query.filter_by(user_id=user_id).first()
 
 @staff_bp.route("/dashboard", methods=["GET"])
 @staff_required
