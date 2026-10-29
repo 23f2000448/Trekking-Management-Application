@@ -1,5 +1,5 @@
 from flask import Blueprint, g, jsonify, request
-from models import db, BookingStatus, Trek, TrekStatus 
+from models import db, BookingStatus, Trek, TrekStatus, Staff 
 from utils.decorators import staff_required
 
 staff_bp = Blueprint("staff", __name__, url_prefix="/api/staff")
