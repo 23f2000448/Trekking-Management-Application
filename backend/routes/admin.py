@@ -409,6 +409,11 @@ def add_staff():
     if not name or not email or not password:
         return jsonify({"error": "Name, email, and password are required."}), 400
 
+    if contact and not contact.isdigit():
+        return jsonify({"error": "Contact must contain only digits."}), 400
+    if contact and len(contact) != 10:
+        return jsonify({"error": "Contact must be exactly 10 digits."}), 400
+
     existing = User.query.filter_by(email=email).first()
     if existing:
         return jsonify({"error": "A user with this email already exists."}), 409
@@ -456,7 +461,14 @@ def update_staff(id):
         "specialization",
         staff.specialization
     )
-    staff.contact = data.get("contact", staff.contact)
+    contact = data.get("contact")
+
+    if contact and not contact.isdigit():
+        return jsonify({"error": "Contact must contain only digits."}), 400
+    if contact and len(contact) != 10:
+        return jsonify({"error": "Contact must be exactly 10 digits."}), 400
+
+    staff.contact = (contact, staff.contact)
 
     if data.get("password"):
         staff.user.password_hash = generate_password_hash(data["password"])

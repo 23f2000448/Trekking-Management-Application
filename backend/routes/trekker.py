@@ -39,7 +39,15 @@ def update_profile():
         return jsonify({"error": "Request body must be a non-empty JSON object"}), 400
 
     if "contact" in data:
-        trekker.contact = (data["contact"] or "").strip()
+        contact = (data["contact"] or "").strip()
+
+        if contact and not contact.isdigit():
+            return jsonify({"error": "Contact must contain only digits."}), 400
+
+        if contact and len(contact) != 10:
+            return jsonify({"error": "Contact must be exactly 10 digits."}), 400
+
+        trekker.contact = contact
 
     db.session.commit()
     return jsonify({"message": "Profile updated successfully"}), 200
