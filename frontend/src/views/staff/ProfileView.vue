@@ -40,12 +40,15 @@
             <form @submit.prevent="saveProfile">
               <div class="mb-3">
                 <label class="form-label">Contact Number</label>
-                <input
-                  type="tel"
-                  class="form-control"
+                <input 
+                  type="tel" 
+                  class="form-control" 
                   v-model="form.contact"
-                  placeholder="e.g. 9876543210"
-                />
+                  pattern="[0-9]{10}"
+                  maxlength="10"
+                  placeholder="10-digit number"
+                  @input="form.contact = form.contact.replace(/[^0-9]/g, '')"
+                >
               </div>
 
               <div class="mb-3">

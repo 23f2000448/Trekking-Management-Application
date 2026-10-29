@@ -43,7 +43,7 @@
           <div class="row">
             <div class="col mb-3">
               <label class="form-label">Duration (days)</label>
-              <input type="number" class="form-control" v-model="data.duration" required>
+              <input type="number" class="form-control" v-model="data.duration" min="1" max="30" required>
             </div>
 
             <div class="col mb-3">
