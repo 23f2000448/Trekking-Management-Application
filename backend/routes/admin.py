@@ -226,6 +226,8 @@ def create_treks():
     try:
         slots = int(slots_raw)
         duration = int(duration_raw)
+        if duration < 1 or duration > 30:
+            return jsonify({"error": "Duration must be between 1 and 30 days."}), 400
     except (ValueError, TypeError):
         return jsonify({"error": "Slots and duration must be integers."}), 400
 
