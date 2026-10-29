@@ -1,5 +1,3 @@
-# backend/celery_app.py
-
 from celery import Celery
 
 def make_celery(app):
@@ -9,7 +7,7 @@ def make_celery(app):
 
     celery = Celery(
         app.import_name,           # name of the app:- used internally by Celery
-        broker='redis://localhost:6379/0',   # broker is used as message queue, don't overthinkg about /0 that is just namespace
+        broker='redis://localhost:6379/0',   # broker is used as message queue
         backend='redis://localhost:6379/0',  # backend stores task results
     )
 

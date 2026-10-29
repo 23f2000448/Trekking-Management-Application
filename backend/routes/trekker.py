@@ -1,3 +1,5 @@
+import json
+from cache import cache
 from flask import Blueprint, g, jsonify, request
 from models import Booking, BookingStatus, Trekker, Trek, TrekStatus, db
 
@@ -46,12 +48,22 @@ def update_profile():
 @trekker_bp.route("/treks", methods=["GET"])
 @trekker_required
 def list_treks():
-    query = Trek.query.filter_by(status=TrekStatus.OPEN)
 
     search = request.args.get("search", "").strip()
     difficulty = request.args.get("difficulty", "").strip().lower()
     location = request.args.get("location", "").strip()
     duration = request.args.get("duration", "").strip()
+
+    is_default_request = not search and not difficulty and not location and not duration
+    
+    cache_key = f"open_treks_user_{g.current_user_id}"
+
+    if is_default_request:
+        cached = cache.get(cache_key)
+        if cached:
+            return jsonify(json.loads(cached)), 200
+
+    query = Trek.query.filter_by(status=TrekStatus.OPEN)
 
     if search:
         query = query.filter(Trek.name.ilike(f"%{search}%"))
@@ -71,7 +83,7 @@ def list_treks():
 
     treks = query.all()
 
-    return jsonify([
+    result = [
         {
             "id": t.id,
             "name": t.name,
@@ -87,7 +99,13 @@ def list_treks():
             "already_booked": t.id in booked_trek_ids,
         }
         for t in treks
-    ]), 200
+    ]
+
+    if is_default_request:
+        cache.setex(cache_key, 300, json.dumps(result))
+        # setex = SET with EXpiry: key, seconds, value
+
+    return jsonify(result), 200
 
 
 @trekker_bp.route("/treks/<int:id>/book", methods=["POST"])
@@ -118,6 +136,7 @@ def book_trek(id):
     else:
         booking = Booking(user_id=g.current_user_id, trek_id=id)
         db.session.add(booking)
+        cache.delete(f"open_treks_user_{g.current_user_id}")
         db.session.commit()
 
     return jsonify({"message": "Trek booked successfully"}), 201
@@ -160,6 +179,7 @@ def cancel_booking(id):
         return jsonify({"error": "Only active bookings can be cancelled"}), 400
 
     booking.status = BookingStatus.CANCELLED
+    cache.delete(f"open_treks_user_{g.current_user_id}")
     db.session.commit()
 
     return jsonify({"message": "Booking cancelled successfully"}), 200
@@ -179,3 +199,4 @@ def export_history():
         "message": "Export started. You will receive an email shortly.",
         "task_id": task.id
     }), 202  # 202 = Accepted (not 200, because work is still in progress)
+
