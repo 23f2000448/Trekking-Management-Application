@@ -50,6 +50,7 @@ celery = make_celery(app)
 celery.conf.beat_schedule = CELERYBEAT_SCHEDULE
 celery.conf.broker_connection_retry_on_startup = True
 celery.conf.timezone = "Asia/Kolkata"
+celery.conf.include = ["tasks"]
 
 if __name__ == "__main__":
     debug = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
