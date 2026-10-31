@@ -140,12 +140,12 @@ def book_trek(id):
 
     if existing and existing.status == BookingStatus.CANCELLED:
         existing.status = BookingStatus.BOOKED
-        db.session.commit()
     else:
         booking = Booking(user_id=g.current_user_id, trek_id=id)
         db.session.add(booking)
-        cache.delete(f"open_treks_user_{g.current_user_id}")
-        db.session.commit()
+
+    cache.delete(f"open_treks_user_{g.current_user_id}")
+    db.session.commit()
 
     return jsonify({"message": "Trek booked successfully"}), 201
 
