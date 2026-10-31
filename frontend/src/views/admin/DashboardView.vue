@@ -25,7 +25,7 @@
 
     <div class="card shadow-sm">
       <div class="card-header">Recent Bookings</div>
-      <div class="card-body text-muted">No bookings yet.</div>
+      <BookingTable :bookings="recentBookings" />
     </div>
 
   </AppLayout>
@@ -38,6 +38,7 @@ import { apiFetch } from '@/services/api.js';
 import StatCard from "@/components/admin/StatCard.vue";
 import AppLayout from '@/components/AppLayout.vue';
 import AdminSidebar from '@/components/admin/AdminSidebar.vue'
+import BookingTable from "@/components/admin/BookingTable.vue";
 
 const dashboard = ref({
   total_users: 0,
@@ -72,6 +73,8 @@ const stats = [
 
 const error = ref(null);
 const isLoading = ref(false);
+const recentBookings = ref([]);
+const limit = ref(5);
 
 async function loadDashboard() {
   isLoading.value = true;
@@ -90,6 +93,16 @@ async function loadDashboard() {
     }
     
     dashboard.value = data;
+
+    const bookingsResponse = await apiFetch(`/api/admin/bookings?limit=${limit.value}`)
+    
+    const bookingsData = await bookingsResponse.json();
+    if (!bookingsResponse.ok) {
+      error.value = bookingsData.error || 'Could not load dashboard'
+      return;
+    }
+
+    recentBookings.value = bookingsData;
   } catch (e) {
     error.value = 'Could not connect to the server.';
   } finally {
