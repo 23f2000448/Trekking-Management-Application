@@ -581,18 +581,29 @@ def toggle_trekker_status(id):
 def get_bookings():
 
     status = request.args.get("status", "").strip()
+    limit = request.args.get("limit", "").strip()
 
-    if not status:
-        bookings = Booking.query.all()
-    else:
+    query = Booking.query
+
+    if status:
         try:
             status_enum = BookingStatus(status)
         except ValueError:
-            return jsonify({"error": "Invalid booking status"}), 400
-
-        bookings = Booking.query.filter(
+            return jsonify({"error": "Invalid Booking status"}), 400
+        
+        query = query.filter(
             Booking.status == status_enum
-        ).all()
+        )
+
+    if limit:
+        try:
+            limit = int(limit)
+        except ValueError:
+            return jsonify({"error": "Invalid limit"}), 400
+        
+        query = query.order_by(Booking.id.desc()).limit(limit)
+
+    bookings = query.all()
 
     booking_data = [
         {
