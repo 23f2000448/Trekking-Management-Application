@@ -1,8 +1,7 @@
 import json
 from cache import cache
 from flask import Blueprint, g, jsonify, request
-from models import Booking, BookingStatus, Trekker, Trek, TrekStatus, db
-
+from models import Booking, BookingStatus, Trekker, Trek, TrekDifficulty, TrekStatus, db
 
 from utils.decorators import trekker_required
 
@@ -11,6 +10,38 @@ trekker_bp = Blueprint("trekker", __name__, url_prefix="/api/trekker")
 
 def get_trekker_by_user_id(user_id):
     return Trekker.query.filter_by(user_id=user_id).first()
+
+
+def _build_trek_list(search="", difficulty="", location="", duration=""):
+    query = Trek.query.filter_by(status=TrekStatus.OPEN)
+
+    if search:
+        query = query.filter(Trek.name.ilike(f"%{search}%"))
+    if difficulty:
+        query = query.filter(Trek.difficulty == difficulty)
+    if location:
+        query = query.filter(Trek.location.ilike(f"%{location}%"))
+    if duration and duration.isdigit():
+        query = query.filter(Trek.duration == int(duration))
+
+    treks = query.all()
+
+    return [
+        {
+            "id": t.id,
+            "name": t.name,
+            "location": t.location,
+            "difficulty": t.difficulty.value,
+            "duration": t.duration,
+            "slots": t.slots,
+            "available_slots": t.slots - sum(
+                1 for b in t.bookings if b.status != BookingStatus.CANCELLED
+            ),
+            "start_date": t.start_date.isoformat(),
+            "end_date": t.end_date.isoformat(),
+        }
+        for t in treks
+    ]
 
 
 @trekker_bp.route("/profile", methods=["GET"])
@@ -62,6 +93,9 @@ def list_treks():
     location = request.args.get("location", "").strip()
     duration = request.args.get("duration", "").strip()
 
+    if difficulty and difficulty not in [d.value for d in TrekDifficulty]:
+        return jsonify({"error": "Invalid difficulty value"}), 400
+
     is_default_request = not search and not difficulty and not location and not duration
     
     cache_key = "open_treks"
@@ -69,18 +103,12 @@ def list_treks():
     if is_default_request:
         cached = cache.get(cache_key)
         if cached:
-            return jsonify(json.loads(cached)), 200
-
-    query = Trek.query.filter_by(status=TrekStatus.OPEN)
-
-    if search:
-        query = query.filter(Trek.name.ilike(f"%{search}%"))
-    if difficulty:
-        query = query.filter(Trek.difficulty.ilike(f"%{difficulty}%") if hasattr(Trek.difficulty, 'ilike') else Trek.difficulty == difficulty)
-    if location:
-        query = query.filter(Trek.location.ilike(f"%{location}%"))
-    if duration and duration.isdigit():
-        query = query.filter(Trek.duration == int(duration))
+            treks = json.loads(cached)
+        else:
+            treks = _build_trek_list()
+            cache.setex(cache_key, 300, json.dumps(treks))
+    else:
+        treks = _build_trek_list(search, difficulty, location, duration)
 
     booked_trek_ids = {
         b.trek_id for b in Booking.query.filter_by(
@@ -89,31 +117,10 @@ def list_treks():
         if b.status != BookingStatus.CANCELLED
     }
 
-    treks = query.all()
+    for t in treks:
+        t["already_booked"] = t["id"] in booked_trek_ids
 
-    result = [
-        {
-            "id": t.id,
-            "name": t.name,
-            "location": t.location,
-            "difficulty": t.difficulty.value,
-            "duration": t.duration,
-            "slots": t.slots,
-            "available_slots": t.slots - sum(
-                1 for b in t.bookings if b.status != BookingStatus.CANCELLED
-            ),
-            "start_date": t.start_date.isoformat(),
-            "end_date": t.end_date.isoformat(),
-            "already_booked": t.id in booked_trek_ids,
-        }
-        for t in treks
-    ]
-
-    if is_default_request:
-        cache.setex(cache_key, 300, json.dumps(result))
-        # setex = SET with EXpiry: key, seconds, value
-
-    return jsonify(result), 200
+    return jsonify(treks), 200
 
 
 @trekker_bp.route("/treks/<int:id>/book", methods=["POST"])
