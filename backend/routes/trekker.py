@@ -64,7 +64,7 @@ def list_treks():
 
     is_default_request = not search and not difficulty and not location and not duration
     
-    cache_key = f"open_treks_user_{g.current_user_id}"
+    cache_key = "open_treks"
 
     if is_default_request:
         cached = cache.get(cache_key)
@@ -144,7 +144,7 @@ def book_trek(id):
         booking = Booking(user_id=g.current_user_id, trek_id=id)
         db.session.add(booking)
 
-    cache.delete(f"open_treks_user_{g.current_user_id}")
+    cache.delete("open_treks")
     db.session.commit()
 
     return jsonify({"message": "Trek booked successfully"}), 201
@@ -187,7 +187,7 @@ def cancel_booking(id):
         return jsonify({"error": "Only active bookings can be cancelled"}), 400
 
     booking.status = BookingStatus.CANCELLED
-    cache.delete(f"open_treks_user_{g.current_user_id}")
+    cache.delete("open_treks")
     db.session.commit()
 
     return jsonify({"message": "Booking cancelled successfully"}), 200
