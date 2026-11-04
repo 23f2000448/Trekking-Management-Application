@@ -97,7 +97,9 @@ def list_treks():
         return jsonify({"error": "Invalid difficulty value"}), 400
 
     is_default_request = not search and not difficulty and not location and not duration
-    
+
+    # Shared key: all users see the same open treks data.
+    # Per-user key (open_treks_user_{id}) was wasteful: 500 users = 500 copies of identical trek data.
     cache_key = "open_treks"
 
     if is_default_request:
@@ -117,6 +119,8 @@ def list_treks():
         if b.status != BookingStatus.CANCELLED
     }
 
+    # already_booked is user-specific, so we can't cache it.
+    # We compute it fresh after the cache and stitch it back in.
     for t in treks:
         t["already_booked"] = t["id"] in booked_trek_ids
 
@@ -151,6 +155,8 @@ def book_trek(id):
         booking = Booking(user_id=g.current_user_id, trek_id=id)
         db.session.add(booking)
 
+    # Shared key: all users see the same open treks data.
+    # Per-user key (open_treks_user_{id}) was wasteful: 500 users = 500 copies of identical trek data.
     cache.delete("open_treks")
     db.session.commit()
 
@@ -194,6 +200,8 @@ def cancel_booking(id):
         return jsonify({"error": "Only active bookings can be cancelled"}), 400
 
     booking.status = BookingStatus.CANCELLED
+    # Shared key: all users see the same open treks data.
+    # Per-user key (open_treks_user_{id}) was wasteful: 500 users = 500 copies of identical trek data.
     cache.delete("open_treks")
     db.session.commit()
 
