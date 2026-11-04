@@ -632,11 +632,19 @@ def get_bookings():
 @admin_bp.route("/reports")
 @admin_required
 def get_reports():
-    return jsonify({
+    cached = cache.get("admin_reports")
+    if cached:
+        return jsonify(json.loads(cached)), 200
+
+    result = {
         "treks": get_trek_stats(),
         "bookings": get_booking_stats(),
         "popular_treks": get_popular_treks(),
-    }), 200
+    }
+
+    cache.setex("admin_reports", 300, json.dumps(result))
+
+    return jsonify(result), 200
 
 @admin_bp.route("/trekking-history")
 @admin_required
