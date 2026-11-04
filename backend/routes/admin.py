@@ -1,3 +1,5 @@
+import json
+from cache import cache
 from flask import Blueprint, request, jsonify
 from models import db, Trek, Trekker, Staff, Booking, User, TrekDifficulty, TrekStatus, UserRole, UserStatus, BookingStatus
 from datetime import date
@@ -9,13 +11,20 @@ admin_bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 
 
 def get_dashboard_stats():
-    return {
+    cached = cache.get("admin_dashboard_stats")
+    if cached:
+        return json.loads(cached)
+
+    result = {
         "total_users": User.query.count(),
         "total_treks": Trek.query.count(),
         "total_trekkers": Trekker.query.count(),
         "total_staff": Staff.query.count(),
         "total_bookings": Booking.query.count(),
     }
+
+    cache.setex("admin_dashboard_stats", 300, json.dumps(result))
+    return result
 
 def get_trek_stats():
     counts = (
