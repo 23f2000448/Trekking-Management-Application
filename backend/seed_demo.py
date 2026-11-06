@@ -1,9 +1,10 @@
 """
-Fresh seed script for Trekking Management Application V2
-Run from the backend/ directory: python seed_fresh.py
+Demo seed script for Trekking Management Application
+Run from the backend/ directory: python seed_demo.py
+
+Prerequisites: run seed.py first
 
 What this creates:
-  - 1 Admin
   - 8 Staff  (all with complete profiles, valid 10-digit contacts)
   - 20 Trekkers (all with complete profiles, valid 10-digit contacts)
   - 15 Treks spread across all statuses and difficulties
@@ -70,19 +71,16 @@ TREKKER_DATA = [
     dict(name="Harsh Patel",      email="harsh.patel@gmail.com",      contact="9900000020"),
 ]
 
-# staff_idx refers to index in STAFF_DATA (0-based); None = unassigned
-# slots = total capacity (available_slots in the app sense is slots minus active bookings,
-# but the DB column 'slots' is just the total — your app manages this as a static value)
 TREK_DATA = [
-    # ── COMPLETED (past treks) ────────────────────────────────────────────────
+    # ── COMPLETED ────────────────────────────────────────────────────────────
     dict(name="Triund Trek",         location="McLeod Ganj",       difficulty=TrekDifficulty.EASY,     duration=2,  slots=20, staff_idx=0, status=TrekStatus.COMPLETED, start_date=d("2026-07-10"), end_date=d("2026-07-12")),
     dict(name="Nag Tibba Trek",      location="Uttarakhand",       difficulty=TrekDifficulty.EASY,     duration=2,  slots=25, staff_idx=1, status=TrekStatus.COMPLETED, start_date=d("2026-07-20"), end_date=d("2026-07-22")),
     dict(name="Kheerganga Trek",     location="Parvati Valley",    difficulty=TrekDifficulty.MODERATE, duration=3,  slots=20, staff_idx=2, status=TrekStatus.COMPLETED, start_date=d("2026-08-05"), end_date=d("2026-08-08")),
     dict(name="Beas Kund Trek",      location="Manali",            difficulty=TrekDifficulty.MODERATE, duration=4,  slots=18, staff_idx=3, status=TrekStatus.COMPLETED, start_date=d("2026-08-15"), end_date=d("2026-08-19")),
-    # ── CLOSED (ended but not marked complete) ────────────────────────────────
+    # ── CLOSED ───────────────────────────────────────────────────────────────
     dict(name="Prashar Lake Trek",   location="Himachal Pradesh",  difficulty=TrekDifficulty.EASY,     duration=2,  slots=25, staff_idx=4, status=TrekStatus.CLOSED,    start_date=d("2026-09-10"), end_date=d("2026-09-12")),
     dict(name="Hampta Pass Trek",    location="Himachal Pradesh",  difficulty=TrekDifficulty.MODERATE, duration=5,  slots=20, staff_idx=5, status=TrekStatus.CLOSED,    start_date=d("2026-09-18"), end_date=d("2026-09-23")),
-    # ── OPEN (upcoming, accepting bookings) ───────────────────────────────────
+    # ── OPEN ─────────────────────────────────────────────────────────────────
     dict(name="Brahmatal Trek",      location="Uttarakhand",       difficulty=TrekDifficulty.MODERATE, duration=6,  slots=20, staff_idx=6, status=TrekStatus.OPEN,      start_date=d("2026-11-05"), end_date=d("2026-11-11")),
     dict(name="Kedarkantha Trek",    location="Uttarakhand",       difficulty=TrekDifficulty.MODERATE, duration=5,  slots=25, staff_idx=7, status=TrekStatus.OPEN,      start_date=d("2026-11-10"), end_date=d("2026-11-15")),
     dict(name="Dayara Bugyal Trek",  location="Uttarakhand",       difficulty=TrekDifficulty.EASY,     duration=4,  slots=30, staff_idx=0, status=TrekStatus.OPEN,      start_date=d("2026-11-15"), end_date=d("2026-11-19")),
@@ -90,84 +88,82 @@ TREK_DATA = [
     dict(name="Roopkund Trek",       location="Uttarakhand",       difficulty=TrekDifficulty.HARD,     duration=8,  slots=15, staff_idx=2, status=TrekStatus.OPEN,      start_date=d("2026-11-25"), end_date=d("2026-12-03")),
     dict(name="Tarsar Marsar Trek",  location="Kashmir",           difficulty=TrekDifficulty.MODERATE, duration=7,  slots=20, staff_idx=None, status=TrekStatus.OPEN,   start_date=d("2026-12-01"), end_date=d("2026-12-08")),
     dict(name="Pin Parvati Trek",    location="Himachal Pradesh",  difficulty=TrekDifficulty.HARD,     duration=10, slots=12, staff_idx=3, status=TrekStatus.OPEN,      start_date=d("2026-12-05"), end_date=d("2026-12-15")),
-    # ── PENDING / APPROVED (admin pipeline) ───────────────────────────────────
+    # ── PENDING / APPROVED ───────────────────────────────────────────────────
     dict(name="Goechala Trek",       location="Sikkim",            difficulty=TrekDifficulty.HARD,     duration=11, slots=12, staff_idx=4, status=TrekStatus.APPROVED,  start_date=d("2026-12-10"), end_date=d("2026-12-21")),
     dict(name="Dzongri Trek",        location="Sikkim",            difficulty=TrekDifficulty.MODERATE, duration=6,  slots=18, staff_idx=None, status=TrekStatus.PENDING, start_date=d("2026-12-18"), end_date=d("2026-12-24")),
 ]
 
-# (trekker_idx, trek_idx, booking_status, payment_status)
-# Only book COMPLETED/CLOSED treks as COMPLETED, OPEN treks as BOOKED or CANCELLED
 BOOKING_DATA = [
-    # Trek 0 - Triund (COMPLETED) — 6 bookings
+    # Trek 0 - Triund (COMPLETED)
     (0,  0, BookingStatus.COMPLETED, PaymentStatus.PAID),
     (1,  0, BookingStatus.COMPLETED, PaymentStatus.PAID),
     (2,  0, BookingStatus.COMPLETED, PaymentStatus.PAID),
     (3,  0, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
     (4,  0, BookingStatus.COMPLETED, PaymentStatus.PAID),
     (5,  0, BookingStatus.COMPLETED, PaymentStatus.PAID),
-    # Trek 1 - Nag Tibba (COMPLETED) — 5 bookings
+    # Trek 1 - Nag Tibba (COMPLETED)
     (6,  1, BookingStatus.COMPLETED, PaymentStatus.PAID),
     (7,  1, BookingStatus.COMPLETED, PaymentStatus.PAID),
     (8,  1, BookingStatus.COMPLETED, PaymentStatus.PAID),
     (9,  1, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
     (10, 1, BookingStatus.COMPLETED, PaymentStatus.PAID),
-    # Trek 2 - Kheerganga (COMPLETED) — 5 bookings
+    # Trek 2 - Kheerganga (COMPLETED)
     (11, 2, BookingStatus.COMPLETED, PaymentStatus.PAID),
     (12, 2, BookingStatus.COMPLETED, PaymentStatus.PAID),
     (0,  2, BookingStatus.COMPLETED, PaymentStatus.PAID),
     (1,  2, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
     (2,  2, BookingStatus.COMPLETED, PaymentStatus.PAID),
-    # Trek 3 - Beas Kund (COMPLETED) — 4 bookings
+    # Trek 3 - Beas Kund (COMPLETED)
     (3,  3, BookingStatus.COMPLETED, PaymentStatus.PAID),
     (4,  3, BookingStatus.COMPLETED, PaymentStatus.PAID),
     (5,  3, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
     (6,  3, BookingStatus.COMPLETED, PaymentStatus.PAID),
-    # Trek 4 - Prashar Lake (CLOSED) — 5 bookings
+    # Trek 4 - Prashar Lake (CLOSED)
     (7,  4, BookingStatus.BOOKED, PaymentStatus.PAID),
     (8,  4, BookingStatus.BOOKED, PaymentStatus.PAID),
     (9,  4, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
     (10, 4, BookingStatus.BOOKED, PaymentStatus.PAID),
     (11, 4, BookingStatus.BOOKED, PaymentStatus.PENDING),
-    # Trek 5 - Hampta Pass (CLOSED) — 5 bookings
+    # Trek 5 - Hampta Pass (CLOSED)
     (12, 5, BookingStatus.BOOKED, PaymentStatus.PAID),
     (13, 5, BookingStatus.BOOKED, PaymentStatus.PAID),
     (14, 5, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
     (15, 5, BookingStatus.BOOKED, PaymentStatus.PAID),
     (16, 5, BookingStatus.BOOKED, PaymentStatus.PENDING),
-    # Trek 6 - Brahmatal (OPEN) — 5 bookings
+    # Trek 6 - Brahmatal (OPEN)
     (0,  6, BookingStatus.BOOKED, PaymentStatus.PAID),
     (3,  6, BookingStatus.BOOKED, PaymentStatus.PAID),
     (6,  6, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
     (9,  6, BookingStatus.BOOKED, PaymentStatus.PAID),
     (12, 6, BookingStatus.BOOKED, PaymentStatus.PENDING),
-    # Trek 7 - Kedarkantha (OPEN) — 6 bookings
+    # Trek 7 - Kedarkantha (OPEN)
     (1,  7, BookingStatus.BOOKED, PaymentStatus.PAID),
     (4,  7, BookingStatus.BOOKED, PaymentStatus.PAID),
     (7,  7, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
     (10, 7, BookingStatus.BOOKED, PaymentStatus.PAID),
     (13, 7, BookingStatus.BOOKED, PaymentStatus.PAID),
     (16, 7, BookingStatus.BOOKED, PaymentStatus.PENDING),
-    # Trek 8 - Dayara Bugyal (OPEN) — 5 bookings
+    # Trek 8 - Dayara Bugyal (OPEN)
     (2,  8, BookingStatus.BOOKED, PaymentStatus.PAID),
     (5,  8, BookingStatus.BOOKED, PaymentStatus.PAID),
     (8,  8, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
     (11, 8, BookingStatus.BOOKED, PaymentStatus.PAID),
     (17, 8, BookingStatus.BOOKED, PaymentStatus.PENDING),
-    # Trek 9 - Sandakphu (OPEN) — 4 bookings
+    # Trek 9 - Sandakphu (OPEN)
     (14, 9, BookingStatus.BOOKED, PaymentStatus.PAID),
     (15, 9, BookingStatus.BOOKED, PaymentStatus.PAID),
     (18, 9, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
     (19, 9, BookingStatus.BOOKED, PaymentStatus.PAID),
-    # Trek 10 - Roopkund (OPEN) — 4 bookings
+    # Trek 10 - Roopkund (OPEN)
     (3,  10, BookingStatus.BOOKED, PaymentStatus.PAID),
     (7,  10, BookingStatus.BOOKED, PaymentStatus.PAID),
     (11, 10, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
     (15, 10, BookingStatus.BOOKED, PaymentStatus.PAID),
-    # Trek 11 - Tarsar Marsar (OPEN, no staff) — 3 bookings
+    # Trek 11 - Tarsar Marsar (OPEN, no staff)
     (1,  11, BookingStatus.BOOKED, PaymentStatus.PAID),
     (5,  11, BookingStatus.BOOKED, PaymentStatus.PAID),
     (9,  11, BookingStatus.BOOKED, PaymentStatus.PENDING),
-    # Trek 12 - Pin Parvati (OPEN) — 3 bookings
+    # Trek 12 - Pin Parvati (OPEN)
     (16, 12, BookingStatus.BOOKED, PaymentStatus.PAID),
     (17, 12, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
     (18, 12, BookingStatus.BOOKED, PaymentStatus.PAID),
@@ -179,28 +175,15 @@ BOOKING_DATA = [
 def seed():
     with app.app_context():
 
-        # Safety check
-        if User.query.count() > 0:
-            print("Database is not empty. Drop app.db first and re-run.")
+        if Staff.query.count() > 0:
+            print("Demo data already exists.")
             return
 
         print("Seeding...")
 
-        # Admin
-        admin = User(
-            name="Admin",
-            email="admin@tma.com",
-            password_hash=make_password("admin@123"),
-            role=UserRole.ADMIN,
-            status=UserStatus.ACTIVE,
-        )
-        db.session.add(admin)
-        db.session.flush()
-        print(f"  Created admin: {admin.email}")
-
         # Staff
         staff_users = []
-        for i, s in enumerate(STAFF_DATA):
+        for s in STAFF_DATA:
             u = User(
                 name=s["name"],
                 email=s["email"],
@@ -275,7 +258,6 @@ def seed():
 
         db.session.commit()
         print("\nDone! Login credentials:")
-        print("  Admin  : admin@tma.com      / admin@123")
         print("  Staff  : arjun.mehta@tma.com (and others) / staff@123")
         print("  Trekker: aarav.gupta@gmail.com (and others) / trekker@123")
 
