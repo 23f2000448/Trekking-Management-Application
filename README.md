@@ -1,8 +1,14 @@
 # Trekking Management Application – V2
 
-A full-stack web application for managing trekking activities trek creation, staff assignment, slot management, bookings, and automated reporting with role-based access for three user types.
+A full-stack web application for managing trekking activities — trek creation, staff assignment, slot management, bookings, and automated reporting with role-based access for three user types.
 
 **Stack:** Flask · Vue 3 · SQLite · Redis · Celery · Bootstrap 5
+
+---
+
+## Entity Relationship Diagram
+
+![ERD](docs/erd.svg)
 
 ---
 
@@ -28,13 +34,30 @@ A full-stack web application for managing trekking activities trek creation, sta
 
 ---
 
+## Trek Status Flow
+
+```
+PENDING → APPROVED → OPEN → CLOSED → COMPLETED
+```
+
+| Status | Who sets it | Trekkers can book |
+|---|---|---|
+| PENDING | Admin (on creation) | No |
+| APPROVED | Admin | No |
+| OPEN | Staff | Yes |
+| CLOSED | Staff | No |
+| COMPLETED | Staff | No |
+
+---
+
 ## Project Structure
 
 ```
 ├── backend/
 │   ├── app.py                   # Flask app factory and Celery setup
 │   ├── models.py                # SQLAlchemy models: User, Trekker, Staff, Trek, Booking
-│   ├── seed_fresh.py            # Seeds admin, 8 staff, 20 trekkers, 15 treks, ~60 bookings
+│   ├── seed.py                  # Creates db and seeds admin account
+│   ├── seed_demo.py             # Seeds 8 staff, 20 trekkers, 15 treks, ~60 bookings into existing db
 │   ├── tasks.py                 # Celery tasks: daily reminders, monthly report, CSV export
 │   ├── cache.py                 # Redis cache client (db=1)
 │   ├── celery_app.py            # Celery factory with Flask app context
@@ -48,22 +71,25 @@ A full-stack web application for managing trekking activities trek creation, sta
 │   │   └── trekker.py           # /api/trekker — booking, history, CSV export trigger
 │   └── utils/
 │       └── decorators.py        # Role-based access decorators (admin_required, staff_required, trekker_required)
-└── frontend/
-    └── src/
-        ├── views/
-        │   ├── auth/            # LoginView, RegisterView
-        │   ├── admin/           # Dashboard, ManageTreks, ManageStaff, ManageTrekkers, ManageBookings, Reports, TrekkingHistory
-        │   ├── staff/           # DashboardView, TrekDetailView, ProfileView
-        │   └── trekker/         # DashboardView, ProfileView
-        ├── components/
-        │   ├── AppLayout.vue    # Shared layout wrapper
-        │   ├── admin/           # Trek, Staff, Trekker, Booking table components
-        │   ├── staff/           # Assigned treks table, participant list components
-        │   └── trekker/         # Available treks, bookings, history components
-        ├── stores/
-        │   └── auth.js          # Pinia store: token, role, user identity
-        └── router/
-            └── index.js         # Vue Router with per-role navigation guards
+├── frontend/
+│   └── src/
+│       ├── views/
+│       │   ├── auth/            # LoginView, RegisterView
+│       │   ├── admin/           # Dashboard, ManageTreks, ManageStaff, ManageTrekkers, ManageBookings, Reports, TrekkingHistory
+│       │   ├── staff/           # DashboardView, TrekDetailView, ProfileView
+│       │   └── trekker/         # DashboardView, ProfileView
+│       ├── components/
+│       │   ├── AppLayout.vue    # Shared layout wrapper
+│       │   ├── admin/           # Trek, Staff, Trekker, Booking table components
+│       │   ├── staff/           # Assigned treks table, participant list components
+│       │   └── trekker/         # Available treks, bookings, history components
+│       ├── stores/
+│       │   └── auth.js          # Pinia store: token, role, user identity
+│       └── router/
+│           └── index.js         # Vue Router with per-role navigation guards
+└── docs/
+    ├── erd.svg
+    └── erd.png
 ```
 
 ---
@@ -82,7 +108,8 @@ A full-stack web application for managing trekking activities trek creation, sta
 cd backend
 pip install -r requirements.txt
 cp .env.example .env          # set SECRET_KEY to any random string
-python seed_fresh.py          # seeds all demo data — run once on a fresh db
+python seed.py                # creates db and admin account — run once on a fresh db
+python seed_demo.py           # seeds demo staff, trekkers, treks, bookings — run after seed.py
 python app.py                 # starts Flask on http://localhost:5000
 ```
 
@@ -110,7 +137,7 @@ npm run dev                   # starts Vue on http://localhost:5173
 
 ## Default Credentials
 
-These are created by `seed_fresh.py`. All staff share one password and all trekkers share one password this is demo data only.
+Admin is created by `seed.py`. Staff and trekkers are created by `seed_demo.py`.
 
 | Role    | Email                       | Password      |
 |---------|-----------------------------|---------------|
@@ -119,7 +146,7 @@ These are created by `seed_fresh.py`. All staff share one password and all trekk
 | Trekker | `aarav.gupta@gmail.com`     | `trekker@123` |
 
 All 8 staff accounts use `staff@123`. All 20 trekker accounts use `trekker@123`.  
-Full list of seeded emails is in `seed_fresh.py`.
+Full list of seeded emails is in `seed_demo.py`.
 
 ---
 
@@ -145,22 +172,6 @@ FLASK_DEBUG=true
 | `GET/POST/DELETE /api/trekker/...` | Trekker-only: browse treks, book, cancel, history, export |
 
 All protected routes require `Authorization: Bearer <token>` in the request header.
-
----
-
-## Trek Status Flow
-
-```
-PENDING → APPROVED → OPEN → CLOSED → COMPLETED
-```
-
-| Status | Who sets it | Trekkers can book |
-|---|---|---|
-| PENDING | Admin (on creation) | No |
-| APPROVED | Admin | No |
-| OPEN | Staff | Yes |
-| CLOSED | Staff | No |
-| COMPLETED | Staff | No |
 
 ---
 
