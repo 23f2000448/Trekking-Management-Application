@@ -23,6 +23,8 @@ def seed_admin():
         db.session.commit()
 
         print("Admin created successfully.")
+        print("Email: admin@tma.com")
+        print("Password: admin@123")
 
 
 if __name__ == "__main__":
