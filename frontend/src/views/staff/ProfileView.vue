@@ -53,12 +53,14 @@
 
               <div class="mb-3">
                 <label class="form-label">Experience</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  v-model="form.experience"
-                  placeholder="e.g. 5 years"
-                />
+                <select class="form-select" v-model="form.experience">
+                  <option value="">Select experience (optional)</option>
+                  <option value="0-1 years">0 - 1 years</option>
+                  <option value="1-2 years">1 - 2 years</option>
+                  <option value="3-5 years">3 - 5 years</option>
+                  <option value="5-10 years">5 - 10 years</option>
+                  <option value="10+ years">10+ years</option>
+                </select>
               </div>
 
               <div class="mb-3">
