@@ -320,6 +320,7 @@ def delete_treks(id):
     if not trek:
         return jsonify({"error": "Trek not found"}), 404
 
+    Booking.query.filter_by(trek_id=id).delete()
     db.session.delete(trek)
     db.session.commit()
     return jsonify({"message": "Trek deleted successfully"}), 200
