@@ -21,7 +21,7 @@ def role_required(role, *, store_identity=False): #argument after * must be pass
                 }), 403
 
             if store_identity:
-                g.current_user_id = get_jwt_identity()
+                g.current_user_id = int(get_jwt_identity())
 
             return fn(*args, **kwargs)
 
