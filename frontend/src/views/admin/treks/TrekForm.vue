@@ -121,7 +121,7 @@ const data = reactive({
   name: '',
   location: '',
   difficulty: 'easy',
-  staff_id: '',
+  staff_id: null,
   duration: '',
   slots: '',
   startDate: '',
