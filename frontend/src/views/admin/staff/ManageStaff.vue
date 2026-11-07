@@ -8,7 +8,7 @@
     <template #page-title>Manage Staff</template>
 
     <div class="d-flex justify-content-between align-items-center mb-3">
-      <h5 class="mb-0">All Staff</h5>
+      <span class="text-muted small">Total: {{ staff.length }}</span>
 
       <input
         v-model="search"

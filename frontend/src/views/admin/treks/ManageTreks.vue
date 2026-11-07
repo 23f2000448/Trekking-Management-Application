@@ -8,7 +8,7 @@
     <template #page-title>Manage Treks</template>
 
     <div class="d-flex justify-content-between align-items-center mb-3">
-      <h5 class="mb-0">All Treks</h5>
+      <span class="text-muted small">Total: {{ treks.length }}</span>
 
       <input
         type="text"

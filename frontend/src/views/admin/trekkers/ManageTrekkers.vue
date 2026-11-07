@@ -7,10 +7,12 @@
 
     <template #page-title>Manage Trekkers</template>
 
-    <div class="mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <span class="text-muted small">Total: {{ trekkers.length }}</span>
       <input
         v-model="search"
         type="text"
+        class="form-control w-auto"
         placeholder="Search Trekkers..."
       >
     </div>
