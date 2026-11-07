@@ -31,7 +31,7 @@
             >
               <td>{{ participant.user_name }}</td>
               <td>{{ participant.user_email }}</td>
-              <td>{{ participant.booking_date }}</td>
+              <td>{{ formatDate(participant.booking_date) }}</td>
               <td>
                 <span
                   class="badge"
@@ -61,4 +61,11 @@ const bookingStatusClasses = {
   cancelled: 'bg-danger',
   completed: 'bg-primary',
 };
+
+function formatDate(iso) {
+  if (!iso) return '-'
+  return new Date(iso).toLocaleDateString('en-IN', {
+    day: 'numeric', month: 'short', year: 'numeric',
+  })
+}
 </script>
