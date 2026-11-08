@@ -5,12 +5,22 @@
       <AdminSidebar />
     </template>
 
-    <template #page-title>
-      Reports
-    </template>
+    <template #page-title>Reports</template>
 
     <div v-if="error" class="alert alert-danger" role="alert">
       {{ error }}
+    </div>
+
+    <div class="d-flex justify-content-end align-items-center gap-2 mb-3">
+      <div v-if="exportMessage" class="alert alert-success py-2 me-2 mb-0">
+        {{ exportMessage }}
+      </div>
+      <button class="btn btn-outline-secondary btn-sm" @click="downloadCsv">
+        Download CSV
+      </button>
+      <button class="btn btn-outline-primary btn-sm" :disabled="isEmailing" @click="emailCsv">
+        {{ isEmailing ? 'Sending...' : 'Email CSV' }}
+      </button>
     </div>
 
     <div v-if="isLoading" class="text-center my-4">
@@ -36,66 +46,84 @@
 
       </div>
     </div>
-    
+
   </AppLayout>
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
-
-import { apiFetch } from "@/services/api.js";
-import AppLayout from "@/components/AppLayout.vue";
-import AdminSidebar from "@/components/admin/AdminSidebar.vue";
-import TrekStats from "@/components/admin/reports/TrekStats.vue";
-import BookingStats from "@/components/admin/reports/BookingStats.vue";
-import PopularTreks from "@/components/admin/reports/PopularTreks.vue";
-
+import { ref, onMounted } from 'vue'
+import { apiFetch } from '@/services/api.js'
+import AppLayout from '@/components/AppLayout.vue'
+import AdminSidebar from '@/components/admin/AdminSidebar.vue'
+import TrekStats from '@/components/admin/reports/TrekStats.vue'
+import BookingStats from '@/components/admin/reports/BookingStats.vue'
+import PopularTreks from '@/components/admin/reports/PopularTreks.vue'
 
 const reports = ref({
-  treks: {
-    easy: 0,
-    moderate: 0,
-    hard: 0,
-  },
-
-  bookings: {
-    total_bookings: 0,
-    booked: 0,
-    cancelled: 0,
-    completed: 0,
-  },
-
+  treks: { easy: 0, moderate: 0, hard: 0 },
+  bookings: { total_bookings: 0, booked: 0, cancelled: 0, completed: 0 },
   popular_treks: [],
-});
+})
 
-
-const error = ref(null);
-const isLoading = ref(false);
-
+const error = ref(null)
+const isLoading = ref(false)
+const isEmailing = ref(false)
+const exportMessage = ref('')
 
 async function loadReports() {
-  isLoading.value = true;
-  error.value = null;
-
+  isLoading.value = true
+  error.value = null
   try {
-    const response = await apiFetch("/api/admin/reports");
-
-    const data = await response.json();
-
+    const response = await apiFetch('/api/admin/reports')
+    const data = await response.json()
     if (!response.ok) {
-      error.value = data.error || "Could not load reports.";
-      return;
+      error.value = data.error || 'Could not load reports.'
+      return
     }
-
-    reports.value = data;
-
-  } catch (e) {
-    error.value = "Could not connect to the server.";
+    reports.value = data
+  } catch {
+    error.value = 'Could not connect to the server.'
   } finally {
-    isLoading.value = false;
+    isLoading.value = false
   }
 }
 
+async function downloadCsv() {
+  try {
+    const response = await apiFetch('/api/admin/export/report')
+    if (!response.ok) {
+      error.value = 'Could not download report.'
+      return
+    }
+    const blob = await response.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'report.csv'
+    a.click()
+    URL.revokeObjectURL(url)
+  } catch {
+    error.value = 'Could not connect to the server.'
+  }
+}
 
-onMounted(loadReports);
+async function emailCsv() {
+  isEmailing.value = true
+  exportMessage.value = ''
+  try {
+    const response = await apiFetch('/api/admin/export/report/email', { method: 'POST' })
+    const data = await response.json()
+    if (!response.ok) {
+      error.value = data.error || 'Could not send email.'
+      return
+    }
+    exportMessage.value = data.message
+  } catch {
+    error.value = 'Could not connect to the server.'
+  } finally {
+    isEmailing.value = false
+  }
+}
+
+onMounted(loadReports)
 </script>

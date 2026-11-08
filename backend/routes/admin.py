@@ -744,3 +744,45 @@ def email_history_csv():
     admin_id = int(get_jwt_identity())
     export_admin_history.delay(admin_id)
     return jsonify({"message": "Trekking history CSV will be sent to your email shortly."}), 202
+
+
+@admin_bp.route("/export/report", methods=["GET"])
+@admin_required
+def download_report_csv():
+    trek_stats = get_trek_stats()
+    booking_stats = get_booking_stats()
+    popular_treks = get_popular_treks()
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    writer.writerow(["Trek Difficulty Breakdown"])
+    writer.writerow(["Difficulty", "Count"])
+    for difficulty, count in trek_stats.items():
+        writer.writerow([difficulty.capitalize(), count])
+
+    writer.writerow([])
+    writer.writerow(["Booking Status Breakdown"])
+    writer.writerow(["Status", "Count"])
+    for key, count in booking_stats.items():
+        writer.writerow([key.replace("_", " ").capitalize(), count])
+
+    writer.writerow([])
+    writer.writerow(["Popular Treks"])
+    writer.writerow(["Trek Name", "Total Bookings"])
+    for trek in popular_treks:
+        writer.writerow([trek["trek_name"], trek["bookings"]])
+
+    response = make_response(output.getvalue())
+    response.headers["Content-Disposition"] = "attachment; filename=report.csv"
+    response.headers["Content-Type"] = "text/csv"
+    return response
+
+
+@admin_bp.route("/export/report/email", methods=["POST"])
+@admin_required
+def email_report_csv():
+    from tasks import export_admin_report
+    admin_id = int(get_jwt_identity())
+    export_admin_report.delay(admin_id)
+    return jsonify({"message": "Report CSV will be sent to your email shortly."}), 202

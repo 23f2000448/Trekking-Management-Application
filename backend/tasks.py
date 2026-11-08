@@ -245,3 +245,59 @@ def export_admin_history(admin_id):
     msg.attach("trekking_history.csv", "text/csv", output.getvalue())
     mail.send(msg)
     return f"History CSV sent to {admin.email}"
+
+
+@celery.task(name="tasks.export_admin_report")
+def export_admin_report(admin_id):
+    from sqlalchemy import func
+
+    admin = db.session.get(User, admin_id)
+    if not admin:
+        return f"Admin {admin_id} not found"
+
+    trek_counts = (
+        db.session.query(Trek.difficulty, func.count(Trek.id))
+        .group_by(Trek.difficulty)
+        .all()
+    )
+    booking_counts = (
+        db.session.query(Booking.status, func.count(Booking.id))
+        .group_by(Booking.status)
+        .all()
+    )
+    popular = (
+        db.session.query(Trek.name, func.count(Booking.id))
+        .join(Booking, Booking.trek_id == Trek.id)
+        .group_by(Trek.id)
+        .order_by(func.count(Booking.id).desc())
+        .all()
+    )
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    writer.writerow(["Trek Difficulty Breakdown"])
+    writer.writerow(["Difficulty", "Count"])
+    for difficulty, count in trek_counts:
+        writer.writerow([difficulty.value.capitalize(), count])
+
+    writer.writerow([])
+    writer.writerow(["Booking Status Breakdown"])
+    writer.writerow(["Status", "Count"])
+    for status, count in booking_counts:
+        writer.writerow([status.value.capitalize(), count])
+
+    writer.writerow([])
+    writer.writerow(["Popular Treks"])
+    writer.writerow(["Trek Name", "Total Bookings"])
+    for name, count in popular:
+        writer.writerow([name, count])
+
+    msg = Message(
+        subject=f"Admin Report — {date.today()}",
+        recipients=[admin.email],
+        body="Please find the admin report summary attached.",
+    )
+    msg.attach("report.csv", "text/csv", output.getvalue())
+    mail.send(msg)
+    return f"Report CSV sent to {admin.email}"
