@@ -27,6 +27,7 @@
                 <th>Contact</th>
                 <th>Booked On</th>
                 <th>Status</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -41,6 +42,17 @@
                     {{ p.status }}
                   </span>
                 </td>
+                <td>
+                    <button
+                        v-if="p.status === 'booked'"
+                        class="btn btn-sm btn-outline-danger"
+                        :disabled="removingId === p.booking_id"
+                        @click="removeParticipant(p.booking_id)"
+                    >
+                        {{ removingId === p.booking_id ? 'Removing...' : 'Remove' }}
+                    </button>
+                    <span v-else class="text-muted small">-</span>
+                </td>
               </tr>
               <tr v-if="participants.length === 0">
                 <td colspan="5" class="text-center text-muted">No participants yet.</td>
@@ -50,7 +62,7 @@
         </div>
       </div>
     </div>
-    
+
   </AppLayout>
 </template>
 
@@ -63,6 +75,7 @@ import StaffSidebar from '@/components/staff/StaffSidebar.vue'
 const participants = ref([])
 const isLoading = ref(false)
 const error = ref(null)
+const removingId = ref(null)
 
 async function loadParticipants() {
   isLoading.value = true
@@ -79,6 +92,27 @@ async function loadParticipants() {
     error.value = 'Could not connect to the server.'
   } finally {
     isLoading.value = false
+  }
+}
+
+async function removeParticipant(bookingId) {
+  if (!window.confirm('Remove this participant?')) return
+
+  removingId.value = bookingId
+  try {
+    const response = await apiFetch(`/api/staff/participants/${bookingId}/cancel`, {
+      method: 'PUT',
+    })
+    const data = await response.json()
+    if (!response.ok) {
+      error.value = data.error || 'Could not remove participant.'
+      return
+    }
+    await loadParticipants()
+  } catch {
+    error.value = 'Could not connect to the server.'
+  } finally {
+    removingId.value = null
   }
 }
 

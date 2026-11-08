@@ -1,5 +1,5 @@
 from flask import Blueprint, g, jsonify, request
-from models import db, BookingStatus, Trek, TrekStatus, Staff 
+from models import db, BookingStatus, Trek, TrekStatus, Staff, Booking
 from utils.decorators import staff_required
 
 staff_bp = Blueprint("staff", __name__, url_prefix="/api/staff")
@@ -231,6 +231,7 @@ def get_all_participants():
         for b in trek.bookings:
             if b.status != BookingStatus.CANCELLED:
                 result.append({
+                    "booking_id": b.id,
                     "trek_name": trek.name,
                     "user_name": b.user.name,
                     "user_email": b.user.email,
@@ -240,3 +241,25 @@ def get_all_participants():
                 })
 
     return jsonify(result), 200
+
+@staff_bp.route("/participants/<int:booking_id>/cancel", methods=["PUT"])
+@staff_required
+def cancel_participant(booking_id):
+    staff = get_staff_by_user_id(g.current_user_id)
+    if not staff:
+        return jsonify({"error": "Staff not found"}), 404
+
+    booking = db.session.get(Booking, booking_id)
+    if not booking:
+        return jsonify({"error": "Booking not found"}), 404
+
+    if booking.trek.staff_id != staff.id:
+        return jsonify({"error": "You are not assigned to this trek"}), 403
+
+    if booking.status != BookingStatus.BOOKED:
+        return jsonify({"error": "Only active bookings can be cancelled"}), 400
+
+    booking.status = BookingStatus.CANCELLED
+    db.session.commit()
+
+    return jsonify({"message": "Participant removed successfully"}), 200
