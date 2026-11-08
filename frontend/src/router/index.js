@@ -37,6 +37,11 @@ const routes = [
         name: 'TrekkerProfile',
         component: () => import('@/views/trekker/ProfileView.vue'),
       },
+      {
+        path: 'history',
+        name: 'TrekkerHistory',
+        component: () => import('@/views/trekker/HistoryView.vue'),
+      }
     ],
   },
 

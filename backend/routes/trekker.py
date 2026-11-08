@@ -246,3 +246,31 @@ def download_history_csv():
     response.headers["Content-Disposition"] = "attachment; filename=my_history.csv"
     response.headers["Content-Type"] = "text/csv"
     return response
+
+
+@trekker_bp.route("/history", methods=["GET"])
+@trekker_required
+def get_history():
+    bookings = (
+        Booking.query
+        .filter(
+            Booking.user_id == g.current_user_id,
+            Booking.status.in_([BookingStatus.COMPLETED, BookingStatus.CANCELLED])
+        )
+        .order_by(Booking.booking_date.desc())
+        .all()
+    )
+
+    return jsonify([
+        {
+            "id": b.id,
+            "trek_name": b.trek.name,
+            "location": b.trek.location,
+            "difficulty": b.trek.difficulty.value,
+            "start_date": b.trek.start_date.isoformat(),
+            "end_date": b.trek.end_date.isoformat(),
+            "booking_date": b.booking_date.isoformat(),
+            "status": b.status.value,
+        }
+        for b in bookings
+    ]), 200
