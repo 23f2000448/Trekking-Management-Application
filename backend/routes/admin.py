@@ -249,6 +249,9 @@ def create_treks():
     if end_date <= start_date:
         return jsonify({"error": "End date must be after start date."}), 400
 
+    if duration != (end_date - start_date).days:
+        return jsonify({"error": "Duration must equal the number of days between start and end date."}), 400
+
     try:
         difficulty = TrekDifficulty(difficulty_raw)
     except ValueError:
@@ -297,6 +300,12 @@ def update_trek(id):
 
         if data.get("endDate"):
             trek.end_date = date.fromisoformat(data["endDate"])
+
+        if trek.end_date <= trek.start_date:
+            return jsonify({"error": "End date must be after start date."}), 400
+
+        if trek.duration != (trek.end_date - trek.start_date).days:
+            return jsonify({"error": "Duration must equal the number of days between start and end date."}), 400
 
         if data.get("status"):
             trek.status = TrekStatus(data["status"])

@@ -43,7 +43,7 @@
           <div class="row">
             <div class="col mb-3">
               <label class="form-label">Duration (days)</label>
-              <input type="number" class="form-control" v-model="data.duration" min="1" max="30" required>
+              <input type="number" class="form-control" v-model="data.duration" readonly>
             </div>
 
             <div class="col mb-3">
@@ -107,7 +107,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import AppLayout from '@/components/AppLayout.vue';
@@ -128,6 +128,16 @@ const data = reactive({
   endDate: '',
   status: '',
 });
+
+watch(
+  () => [data.startDate, data.endDate],
+  ([start, end]) => {
+    if (start && end) {
+      const diff = Math.round((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24))
+      data.duration = diff > 0 ? diff : ''
+    }
+  }
+)
 
 const assignedStaffName = ref('');
 const staffList = ref([]);
