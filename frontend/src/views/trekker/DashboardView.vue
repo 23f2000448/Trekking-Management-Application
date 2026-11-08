@@ -29,7 +29,11 @@
       <div v-if="exportMessage" class="alert alert-success py-2 me-3 mb-0">
         {{ exportMessage }}
       </div>
-    
+      
+      <button class="btn btn-outline-secondary btn-sm" @click="downloadCsv('/api/trekker/export/download', 'my_history.csv')">
+        Download CSV
+      </button>
+
       <button class="btn btn-outline-secondary btn-sm" :disabled="isExporting" @click="exportHistory">
         {{ isExporting ? 'Exporting...' : 'Export My History' }}
       </button>
@@ -185,6 +189,25 @@ async function exportHistory() {
     isExporting.value = false;
   }
 
+}
+
+async function downloadCsv(endpoint, filename) {
+  try {
+    const response = await apiFetch(endpoint)
+    if (!response.ok) {
+      error.value = 'Could not download CSV.'
+      return
+    }
+    const blob = await response.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    a.click()
+    URL.revokeObjectURL(url)
+  } catch {
+    error.value = 'Could not connect to the server.'
+  }
 }
 
 onMounted(loadData);

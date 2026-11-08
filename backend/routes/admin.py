@@ -1,11 +1,31 @@
+# Standard library imports
+import csv
+import io
 import json
-from cache import cache
-from flask import Blueprint, request, jsonify
-from models import db, Trek, Trekker, Staff, Booking, User, TrekDifficulty, TrekStatus, UserRole, UserStatus, BookingStatus
 from datetime import date
-from werkzeug.security import generate_password_hash
-from utils.decorators import admin_required
+
+# Third-party imports
+from flask import Blueprint, jsonify, make_response, request
+from flask_jwt_extended import get_jwt_identity
 from sqlalchemy import func, or_
+from werkzeug.security import generate_password_hash
+
+# Local application imports
+from cache import cache
+from models import (
+    db,
+    Trek,
+    Trekker,
+    Staff,
+    Booking,
+    User,
+    TrekDifficulty,
+    TrekStatus,
+    UserRole,
+    UserStatus,
+    BookingStatus,
+)
+from utils.decorators import admin_required
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 
@@ -660,3 +680,67 @@ def get_reports():
 @admin_required
 def get_trekking_history_records():
     return jsonify(get_trekking_history()), 200
+
+
+@admin_bp.route("/export/bookings", methods=["GET"])
+@admin_required
+def download_bookings_csv():
+    bookings = Booking.query.all()
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["Booking ID", "Trekker", "Trek Name", "Booking Date", "Status", "Payment Status"])
+    for b in bookings:
+        writer.writerow([
+            b.id, b.user.name, b.trek.name,
+            b.booking_date.date(), b.status.value, b.payment_status.value,
+        ])
+
+    response = make_response(output.getvalue())
+    response.headers["Content-Disposition"] = "attachment; filename=bookings.csv"
+    response.headers["Content-Type"] = "text/csv"
+    return response
+
+
+@admin_bp.route("/export/bookings/email", methods=["POST"])
+@admin_required
+def email_bookings_csv():
+    from tasks import export_admin_bookings
+    admin_id = int(get_jwt_identity())
+    export_admin_bookings.delay(admin_id)
+    return jsonify({"message": "Bookings CSV will be sent to your email shortly."}), 202
+
+
+@admin_bp.route("/export/history", methods=["GET"])
+@admin_required
+def download_history_csv():
+    records = (
+        db.session.query(Booking)
+        .join(Trek, Booking.trek_id == Trek.id)
+        .order_by(Trek.start_date.desc())
+        .all()
+    )
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["Booking ID", "Trekker", "Trek", "Location", "Start Date", "End Date", "Booking Status", "Trek Status"])
+    for b in records:
+        writer.writerow([
+            b.id, b.user.name, b.trek.name, b.trek.location,
+            b.trek.start_date, b.trek.end_date,
+            b.status.value, b.trek.status.value,
+        ])
+
+    response = make_response(output.getvalue())
+    response.headers["Content-Disposition"] = "attachment; filename=trekking_history.csv"
+    response.headers["Content-Type"] = "text/csv"
+    return response
+
+
+@admin_bp.route("/export/history/email", methods=["POST"])
+@admin_required
+def email_history_csv():
+    from tasks import export_admin_history
+    admin_id = int(get_jwt_identity())
+    export_admin_history.delay(admin_id)
+    return jsonify({"message": "Trekking history CSV will be sent to your email shortly."}), 202

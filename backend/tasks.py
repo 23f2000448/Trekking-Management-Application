@@ -186,3 +186,62 @@ def export_trekking_history(user_id):
 
     mail.send(msg)
     return f"CSV export sent to {user.email}"
+
+@celery.task(name="tasks.export_admin_bookings")
+def export_admin_bookings(admin_id):
+    admin = db.session.get(User, admin_id)
+    if not admin:
+        return f"Admin {admin_id} not found"
+
+    bookings = Booking.query.all()
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["Booking ID", "Trekker", "Trek Name", "Booking Date", "Status", "Payment Status"])
+    for b in bookings:
+        writer.writerow([
+            b.id, b.user.name, b.trek.name,
+            b.booking_date.date(), b.status.value, b.payment_status.value,
+        ])
+
+    msg = Message(
+        subject="Bookings Export",
+        recipients=[admin.email],
+        body="Please find all bookings attached.",
+    )
+    msg.attach("bookings.csv", "text/csv", output.getvalue())
+    mail.send(msg)
+    return f"Bookings CSV sent to {admin.email}"
+
+
+@celery.task(name="tasks.export_admin_history")
+def export_admin_history(admin_id):
+    admin = db.session.get(User, admin_id)
+    if not admin:
+        return f"Admin {admin_id} not found"
+
+    records = (
+        db.session.query(Booking)
+        .join(Trek, Booking.trek_id == Trek.id)
+        .order_by(Trek.start_date.desc())
+        .all()
+    )
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["Booking ID", "Trekker", "Trek", "Location", "Start Date", "End Date", "Booking Status", "Trek Status"])
+    for b in records:
+        writer.writerow([
+            b.id, b.user.name, b.trek.name, b.trek.location,
+            b.trek.start_date, b.trek.end_date,
+            b.status.value, b.trek.status.value,
+        ])
+
+    msg = Message(
+        subject="Trekking History Export",
+        recipients=[admin.email],
+        body="Please find the full trekking history attached.",
+    )
+    msg.attach("trekking_history.csv", "text/csv", output.getvalue())
+    mail.send(msg)
+    return f"History CSV sent to {admin.email}"

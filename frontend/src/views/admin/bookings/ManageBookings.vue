@@ -28,6 +28,15 @@
           <option value="cancelled">Cancelled</option>
           <option value="completed">Completed</option>
         </select>
+        
+        <button class="btn btn-outline-secondary btn-sm" @click="downloadCsv('/api/admin/export/bookings', 'bookings.csv')">
+          Download CSV
+        </button>
+
+        <button class="btn btn-outline-primary btn-sm" :disabled="isEmailing" @click="emailCsv">
+          {{ isEmailing ? 'Sending...' : 'Email CSV' }}
+        </button>
+      
       </div>
     </div>
 
@@ -62,6 +71,8 @@ const bookings = ref([]);
 const status = ref('');
 const error = ref(null);
 const isLoading = ref(false);
+const isEmailing = ref(false);
+const exportMessage = ref('');
 
 async function loadBookings(selectedStatus) {
   isLoading.value = true;
@@ -86,6 +97,43 @@ async function loadBookings(selectedStatus) {
     error.value = 'Could not connect to the server.';
   } finally {
     isLoading.value = false;
+  }
+}
+
+async function downloadCsv(endpoint, filename) {
+  try {
+    const response = await apiFetch(endpoint)
+    if (!response.ok) {
+      error.value = 'Could not download CSV.'
+      return
+    }
+    const blob = await response.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    a.click()
+    URL.revokeObjectURL(url)
+  } catch {
+    error.value = 'Could not connect to the server.'
+  }
+}
+
+async function emailCsv() {
+  isEmailing.value = true
+  exportMessage.value = ''
+  try {
+    const response = await apiFetch('/api/admin/export/bookings/email', { method: 'POST' })
+    const data = await response.json()
+    if (!response.ok) {
+      error.value = data.error || 'Could not send email.'
+      return
+    }
+    exportMessage.value = data.message
+  } catch {
+    error.value = 'Could not connect to the server.'
+  } finally {
+    isEmailing.value = false
   }
 }
 

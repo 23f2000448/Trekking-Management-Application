@@ -1,8 +1,11 @@
+import csv
 import json
-from cache import cache
-from flask import Blueprint, g, jsonify, request
-from models import Booking, BookingStatus, Trekker, Trek, TrekDifficulty, TrekStatus, db
+import io
 
+from flask import Blueprint, g, jsonify, request, make_response
+
+from cache import cache
+from models import Booking, BookingStatus, Trekker, Trek, TrekDifficulty, TrekStatus, db
 from utils.decorators import trekker_required
 
 trekker_bp = Blueprint("trekker", __name__, url_prefix="/api/trekker")
@@ -223,3 +226,23 @@ def export_history():
         "task_id": task.id
     }), 202  # 202 = Accepted (not 200, because work is still in progress)
 
+
+@trekker_bp.route("/export/download", methods=["GET"])
+@trekker_required
+def download_history_csv():
+    bookings = Booking.query.filter_by(user_id=g.current_user_id).all()
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["Booking ID", "Trek Name", "Location", "Difficulty", "Start Date", "End Date", "Booking Date", "Status"])
+    for b in bookings:
+        writer.writerow([
+            b.id, b.trek.name, b.trek.location, b.trek.difficulty.value,
+            b.trek.start_date, b.trek.end_date,
+            b.booking_date.date(), b.status.value,
+        ])
+
+    response = make_response(output.getvalue())
+    response.headers["Content-Disposition"] = "attachment; filename=my_history.csv"
+    response.headers["Content-Type"] = "text/csv"
+    return response
