@@ -35,7 +35,7 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import { apiFetch } from '@/services/api.js';
-import StatCard from "@/components/admin/StatCard.vue";
+import StatCard from "@/components/StatCard.vue";
 import AppLayout from '@/components/AppLayout.vue';
 import AdminSidebar from '@/components/admin/AdminSidebar.vue'
 import BookingTable from "@/components/admin/BookingTable.vue";

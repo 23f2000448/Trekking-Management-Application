@@ -58,7 +58,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { apiFetch } from '@/services/api.js';
 import AppLayout from '@/components/AppLayout.vue';
-import StatCard from '@/components/admin/StatCard.vue';
+import StatCard from '@/components/StatCard.vue';
 import TrekkerSidebar from '@/components/trekker/TrekkerSidebar.vue';
 import AvailableTreksTable from '@/components/trekker/AvailableTreksTable.vue';
 import BookingsTable from '@/components/trekker/BookingsTable.vue';

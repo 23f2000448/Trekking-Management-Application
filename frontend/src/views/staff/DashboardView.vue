@@ -41,7 +41,7 @@ import { useRouter } from 'vue-router';
 
 import { apiFetch } from '@/services/api.js';
 import AppLayout from '@/components/AppLayout.vue';
-import StatCard from '@/components/admin/StatCard.vue';
+import StatCard from '@/components/StatCard.vue';
 import StaffSidebar from '@/components/staff/StaffSidebar.vue';
 import AssignedTreksTable from '@/components/staff/AssignedTreksTable.vue';
 
