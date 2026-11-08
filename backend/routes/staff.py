@@ -218,3 +218,25 @@ def update_profile():
 
     db.session.commit()
     return jsonify({"message": "Profile updated successfully"}), 200
+
+@staff_bp.route("/participants", methods=["GET"])
+@staff_required
+def get_all_participants():
+    staff = get_staff_by_user_id(g.current_user_id)
+    if not staff:
+        return jsonify({"error": "Staff not found"}), 404
+
+    result = []
+    for trek in staff.assigned_treks:
+        for b in trek.bookings:
+            if b.status != BookingStatus.CANCELLED:
+                result.append({
+                    "trek_name": trek.name,
+                    "user_name": b.user.name,
+                    "user_email": b.user.email,
+                    "contact": b.user.trekker_profile.contact or "—",
+                    "booking_date": b.booking_date.isoformat(),
+                    "status": b.status.value,
+                })
+
+    return jsonify(result), 200

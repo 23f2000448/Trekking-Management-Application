@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { compile } from 'vue'
 
 const routes = [
   {
@@ -125,6 +126,11 @@ const routes = [
         path: 'profile',
         name: 'StaffProfile',
         component: () => import ('@/views/staff/ProfileView.vue'),
+      },
+      {
+        path: 'participants',
+        name: 'StaffParticipants',
+        component: () => import ('@/views/staff/ParticipantsView.vue'),
       }
     ],
   },
