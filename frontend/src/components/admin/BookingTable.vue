@@ -3,7 +3,7 @@
     <table class="table table-hover table-bordered align-middle mb-0">
       <thead class="table-light">
         <tr>
-          <th>ID</th>
+          <th>#</th>
           <th>Trekker Name</th>
           <th>Trek</th>
           <th>Booking Date</th>
@@ -13,8 +13,8 @@
       </thead>
 
       <tbody>
-        <tr v-for="booking in bookings" :key="booking.id">
-          <td>{{ booking.id }}</td>
+        <tr v-for="(booking, index) in bookings" :key="booking.id">
+          <td>{{ index + 1 }}</td>
           <td>{{ booking.user_name }}</td>
           <td>{{ booking.trek_name }}</td>
           <td>

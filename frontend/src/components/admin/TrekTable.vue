@@ -3,7 +3,7 @@
     <table class="table table-hover table-bordered align-middle mb-0">
       <thead class="table-light">
         <tr>
-          <th>ID</th>
+          <th>#</th>
           <th>Trek Name</th>
           <th>Location</th>
           <th>Difficulty</th>
@@ -15,7 +15,7 @@
 
       <tbody>
         <tr v-for="trek in treks" :key="trek.id">
-          <td>{{ trek.id }}</td>
+          <td>{{ index + 1 }}</td>
           <td>{{ trek.name }}</td>
           <td>{{ trek.location }}</td>
           <td>{{ trek.difficulty }}</td>
