@@ -52,7 +52,6 @@ defineEmits(['edit', 'delete'])
 
 const statusClasses = {
   pending: 'bg-secondary',
-  approved: 'bg-info',
   open: 'bg-success',
   closed: 'bg-danger',
   completed: 'bg-primary',

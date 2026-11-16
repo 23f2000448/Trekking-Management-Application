@@ -104,7 +104,6 @@ function bookingStatusClass(status) {
 function trekStatusClass(status) {
   return {
     pending: "bg-warning text-dark",
-    approved: "bg-info text-dark",
     open: "bg-success",
     closed: "bg-secondary",
     completed: "bg-primary",

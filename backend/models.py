@@ -25,7 +25,6 @@ class TrekDifficulty(enum.Enum):
 
 class TrekStatus(enum.Enum):
     PENDING = "pending"
-    APPROVED = "approved"
     OPEN = "open"
     CLOSED = "closed"
     COMPLETED = "completed"

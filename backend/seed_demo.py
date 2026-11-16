@@ -88,8 +88,8 @@ TREK_DATA = [
     dict(name="Roopkund Trek",       location="Uttarakhand",       difficulty=TrekDifficulty.HARD,     duration=8,  slots=15, staff_idx=2, status=TrekStatus.OPEN,      start_date=d("2026-11-25"), end_date=d("2026-12-03")),
     dict(name="Tarsar Marsar Trek",  location="Kashmir",           difficulty=TrekDifficulty.MODERATE, duration=7,  slots=20, staff_idx=None, status=TrekStatus.OPEN,   start_date=d("2026-12-01"), end_date=d("2026-12-08")),
     dict(name="Pin Parvati Trek",    location="Himachal Pradesh",  difficulty=TrekDifficulty.HARD,     duration=10, slots=12, staff_idx=3, status=TrekStatus.OPEN,      start_date=d("2026-12-05"), end_date=d("2026-12-15")),
-    # ── PENDING / APPROVED ───────────────────────────────────────────────────
-    dict(name="Goechala Trek",       location="Sikkim",            difficulty=TrekDifficulty.HARD,     duration=11, slots=12, staff_idx=4, status=TrekStatus.APPROVED,  start_date=d("2026-12-10"), end_date=d("2026-12-21")),
+    # ── PENDING ───────────────────────────────────────────────────
+    dict(name="Goechala Trek",       location="Sikkim",            difficulty=TrekDifficulty.HARD,     duration=11, slots=12, staff_idx=4, status=TrekStatus.PENDING,  start_date=d("2026-12-10"), end_date=d("2026-12-21")),
     dict(name="Dzongri Trek",        location="Sikkim",            difficulty=TrekDifficulty.MODERATE, duration=6,  slots=18, staff_idx=None, status=TrekStatus.PENDING, start_date=d("2026-12-18"), end_date=d("2026-12-24")),
 ]
 

@@ -34,7 +34,6 @@ const statusClass = computed(() => ({
   'bg-success': props.trek.status === 'open',
   'bg-secondary': props.trek.status === 'closed',
   'bg-primary': props.trek.status === 'completed',
-  'bg-info text-dark': props.trek.status === 'approved',
   'bg-warning text-dark': props.trek.status === 'pending',
 }));
 </script>

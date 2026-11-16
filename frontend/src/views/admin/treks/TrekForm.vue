@@ -70,7 +70,6 @@
             <label class="form-label">Trek Status</label>
             <select class="form-select" v-model="data.status">
               <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
               <option value="open">Open</option>
               <option value="closed">Closed</option>
               <option value="completed">Completed</option>

@@ -63,7 +63,6 @@ defineEmits(['cancel'])
 
 const trekStatusClass = (s) => ({
   pending: 'bg-secondary',
-  approved: 'bg-info text-dark',
   open: 'bg-success',
   closed: 'bg-danger',
   completed: 'bg-primary',
