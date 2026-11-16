@@ -13,6 +13,13 @@
       <span class="text-muted small">Total: {{ bookings.length }}</span>
 
       <div class="d-flex align-items-center gap-2">
+        <input
+          v-model="search"
+          type="text"
+          class="form-control"
+          style="width: 200px"
+          placeholder="Search bookings..."
+        >
         <label for="statusFilter" class="mb-0">
           Status:
         </label>
@@ -66,15 +73,17 @@ import AppLayout from '@/components/AppLayout.vue';
 import AdminSidebar from '@/components/admin/AdminSidebar.vue';
 import BookingTable from '@/components/admin/BookingTable.vue';
 import { apiFetch } from '@/services/api.js';
+import { debounce } from '@/utils/debounce';
 
 const bookings = ref([]);
 const status = ref('');
+const search = ref('');
 const error = ref(null);
 const isLoading = ref(false);
 const isEmailing = ref(false);
 const exportMessage = ref('');
 
-async function loadBookings(selectedStatus) {
+async function loadBookings(selectedStatus, searchTerm = '') {
   isLoading.value = true;
   error.value = null;
 
@@ -83,7 +92,7 @@ async function loadBookings(selectedStatus) {
     await new Promise(resolve => setTimeout(resolve, 700))
 
     const response = await apiFetch(
-      `/api/admin/bookings?status=${selectedStatus}`
+      `/api/admin/bookings?status=${selectedStatus}&search=${searchTerm}`
     );
 
     const data = await response.json();
@@ -99,6 +108,8 @@ async function loadBookings(selectedStatus) {
     isLoading.value = false;
   }
 }
+
+const debouncedLoadBookings = debounce((s) => loadBookings(status.value, s), 500);
 
 async function downloadCsv(endpoint, filename) {
   try {
@@ -138,10 +149,16 @@ async function emailCsv() {
 }
 
 watch(status, (newStatus) => {
-  loadBookings(newStatus);
+  loadBookings(newStatus, search.value);
+});
+
+watch(search, (newSearch) => {
+  debouncedLoadBookings(newSearch);
 });
 
 onMounted(() => {
   loadBookings(status.value);
 });
+
+
 </script>

@@ -621,8 +621,10 @@ def get_bookings():
 
     status = request.args.get("status", "").strip()
     limit = request.args.get("limit", "").strip()
+    search = request.args.get("search", "").strip()
 
-    query = Booking.query
+    query = Booking.query.join(User, Booking.user_id == User.id).join(Trek, Booking.trek_id == Trek.id)
+    # joins needed so we can filter/search on User.name and Trek.name
 
     if status:
         try:
@@ -633,6 +635,16 @@ def get_bookings():
         query = query.filter(
             Booking.status == status_enum
         )
+
+    if search:
+        conditions = [
+            User.name.ilike(f"%{search}%"),
+            Trek.name.ilike(f"%{search}%"),
+        ]
+        if search.isdigit():
+            conditions.append(Booking.id == int(search))
+        
+        query = query.filter(or_(*conditions))
 
     if limit:
         try:
