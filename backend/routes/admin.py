@@ -433,8 +433,8 @@ def get_staff_detail(id):
         "id": staff.id,
         "name": staff.user.name,
         "email": staff.user.email,
-        "experience": staff.experience,
-        "specialization": staff.specialization,
+        "experience": staff.experience or "",
+        "specialization": staff.specialization or "",
         "contact": staff.contact,
     }), 200
 
