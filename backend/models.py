@@ -36,12 +36,6 @@ class BookingStatus(enum.Enum):
     COMPLETED = "completed"
 
 
-class PaymentStatus(enum.Enum):
-    PENDING = "pending"
-    PAID = "paid"
-    REFUNDED = "refunded"
-
-
 class User(db.Model, UserMixin):
     __tablename__ = "users"
 
@@ -205,12 +199,6 @@ class Booking(db.Model):
         db.Enum(BookingStatus),
         nullable=False,
         default=BookingStatus.BOOKED
-    )
-
-    payment_status = db.Column(
-        db.Enum(PaymentStatus),
-        nullable=False,
-        default=PaymentStatus.PENDING
     )
 
     user = db.relationship("User", back_populates="bookings")
