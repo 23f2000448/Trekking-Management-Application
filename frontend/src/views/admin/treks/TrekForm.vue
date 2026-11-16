@@ -173,7 +173,7 @@ async function getTrek() {
     data.slots = result.slots;
     data.startDate = result.startDate;
     data.endDate = result.endDate;
-    data.status = result.staus;
+    data.status = result.status;
   } catch (e) {
     loadError.value = 'Could not connect to the server.';
   }
