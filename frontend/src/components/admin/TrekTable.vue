@@ -14,7 +14,7 @@
       </thead>
 
       <tbody>
-        <tr v-for="trek in treks" :key="trek.id">
+        <tr v-for="(trek, index) in treks" :key="trek.id">
           <td>{{ index + 1 }}</td>
           <td>{{ trek.name }}</td>
           <td>{{ trek.location }}</td>
