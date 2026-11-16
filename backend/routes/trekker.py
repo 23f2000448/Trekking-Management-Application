@@ -16,18 +16,7 @@ def get_trekker_by_user_id(user_id):
 
 
 def _build_trek_list(search="", difficulty="", location="", duration=""):
-    query = Trek.query.filter_by(status=TrekStatus.OPEN)
-
-    if search:
-        query = query.filter(Trek.name.ilike(f"%{search}%"))
-    if difficulty:
-        query = query.filter(Trek.difficulty == difficulty)
-    if location:
-        query = query.filter(Trek.location.ilike(f"%{location}%"))
-    if duration and duration.isdigit():
-        query = query.filter(Trek.duration == int(duration))
-
-    treks = query.all()
+    treks = Trek.query.filter_by(status=TrekStatus.OPEN).all()
 
     return [
         {
@@ -90,30 +79,12 @@ def update_profile():
 @trekker_bp.route("/treks", methods=["GET"])
 @trekker_required
 def list_treks():
-
-    search = request.args.get("search", "").strip()
-    difficulty = request.args.get("difficulty", "").strip().lower()
-    location = request.args.get("location", "").strip()
-    duration = request.args.get("duration", "").strip()
-
-    if difficulty and difficulty not in [d.value for d in TrekDifficulty]:
-        return jsonify({"error": "Invalid difficulty value"}), 400
-
-    is_default_request = not search and not difficulty and not location and not duration
-
-    # Shared key: all users see the same open treks data.
-    # Per-user key (open_treks_user_{id}) was wasteful: 500 users = 500 copies of identical trek data.
-    cache_key = "open_treks"
-
-    if is_default_request:
-        cached = cache.get(cache_key)
-        if cached:
-            treks = json.loads(cached)
-        else:
-            treks = _build_trek_list()
-            cache.setex(cache_key, 300, json.dumps(treks))
+    cached = cache.get("open_treks")
+    if cached:
+        treks = json.loads(cached)
     else:
-        treks = _build_trek_list(search, difficulty, location, duration)
+        treks = _build_trek_list()
+        cache.setex("open_treks", 300, json.dumps(treks))
 
     booked_trek_ids = {
         b.trek_id for b in Booking.query.filter_by(
@@ -122,8 +93,6 @@ def list_treks():
         if b.status != BookingStatus.CANCELLED
     }
 
-    # already_booked is user-specific, so we can't cache it.
-    # We compute it fresh after the cache and stitch it back in.
     for t in treks:
         t["already_booked"] = t["id"] in booked_trek_ids
 
