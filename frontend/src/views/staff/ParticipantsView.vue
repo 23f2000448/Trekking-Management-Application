@@ -43,7 +43,7 @@
                 </td>
               </tr>
               <tr v-if="participants.length === 0">
-                <td colspan="5" class="text-center text-muted">No participants yet.</td>
+                <td colspan="6" class="text-center text-muted">No participants yet.</td>
               </tr>
             </tbody>
           </table>
