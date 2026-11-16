@@ -197,11 +197,11 @@ def export_admin_bookings(admin_id):
 
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["Booking ID", "Trekker", "Trek Name", "Booking Date", "Status", "Payment Status"])
+    writer.writerow(["Booking ID", "Trekker", "Trek Name", "Booking Date", "Status"])
     for b in bookings:
         writer.writerow([
             b.id, b.user.name, b.trek.name,
-            b.booking_date.date(), b.status.value, b.payment_status.value,
+            b.booking_date.date(), b.status.value,
         ])
 
     msg = Message(

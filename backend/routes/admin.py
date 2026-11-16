@@ -310,17 +310,12 @@ def update_trek(id):
     if not data:
         return jsonify({"error": "Request body must be JSON."}), 400
 
-    trek.name = data.get("name", trek.name)
-    trek.location = data.get("location", trek.location)
-    trek.staff_id = data.get("staff_id", trek.staff_id)
-    trek.duration = data.get("duration", trek.duration)
-    
     try:
         new_slots = int(data.get("slots", trek.slots))
         booked_count = Booking.query.filter_by(trek_id=trek.id, status=BookingStatus.BOOKED).count()
+        
         if new_slots < booked_count:
             return jsonify({"error": f"Slots cannot be less than current bookings ({booked_count})."}), 400
-        trek.slots = new_slots
 
         if data.get("startDate"):
             trek.start_date = date.fromisoformat(data["startDate"])
@@ -339,6 +334,13 @@ def update_trek(id):
 
         if data.get("difficulty"):
             trek.difficulty = TrekDifficulty(data["difficulty"])
+
+        trek.name = data.get("name", trek.name)
+        trek.location = data.get("location", trek.location)
+        trek.staff_id = data.get("staff_id", trek.staff_id)
+        trek.duration = data.get("duration", trek.duration)
+        trek.slots = new_slots
+
     except (ValueError, TypeError):
         return jsonify({"error": "Invalid date, status, difficulty, or slots."}), 400
     
@@ -670,7 +672,6 @@ def get_bookings():
             "trek_name": booking.trek.name,
             "booking_date": booking.booking_date.isoformat(),
             "status": booking.status.value,
-            "payment_status": booking.payment_status.value,
         }
         for booking in bookings
     ]
@@ -708,11 +709,11 @@ def download_bookings_csv():
 
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["Booking ID", "Trekker", "Trek Name", "Booking Date", "Status", "Payment Status"])
+    writer.writerow(["Booking ID", "Trekker", "Trek Name", "Booking Date", "Status"])
     for b in bookings:
         writer.writerow([
             b.id, b.user.name, b.trek.name,
-            b.booking_date.date(), b.status.value, b.payment_status.value,
+            b.booking_date.date(), b.status.value,
         ])
 
     response = make_response(output.getvalue())

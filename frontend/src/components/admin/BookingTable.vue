@@ -8,7 +8,6 @@
           <th>Trek</th>
           <th>Booking Date</th>
           <th>Status</th>
-          <th>Payment Status</th>
         </tr>
       </thead>
 
@@ -26,11 +25,10 @@
             }}
           </td>
           <td><span class="badge" :class="statusColors[booking.status]">{{ booking.status }}</span></td>
-          <td><span class="badge" :class="paymentColors[booking.payment_status]">{{ booking.payment_status }}</span></td>
         </tr>
 
         <tr v-if="bookings.length === 0">
-          <td colspan="6" class="text-center text-muted">
+          <td colspan="5" class="text-center text-muted">
             No bookings found.
           </td>
         </tr>
@@ -45,12 +43,6 @@ const statusColors = {
   booked: 'bg-success',
   cancelled: 'bg-danger',
   completed: 'bg-secondary'
-}
-
-const paymentColors = {
-  pending: 'bg-warning',
-  paid: 'bg-success',
-  refunded: 'bg-secondary'
 }
 
 defineProps({
