@@ -40,6 +40,7 @@
               <option value="" selected>Select experience (optional)</option>
               <option value="0-1 years">0 - 1 years</option>
               <option value="1-2 years">1 - 2 years</option>
+              <option value="2-3 years">2 - 3 years</option>
               <option value="3-5 years">3 - 5 years</option>
               <option value="5-10 years">5 - 10 years</option>
               <option value="10+ years">10+ years</option>
