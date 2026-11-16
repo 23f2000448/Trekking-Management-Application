@@ -38,14 +38,14 @@ def d(s):
 # ── data definitions ──────────────────────────────────────────────────────────
 
 STAFF_DATA = [
-    dict(name="Arjun Mehta",   email="arjun.mehta@tma.com",   contact="9811000001", experience="8 years",  specialization="High Altitude Treks"),
-    dict(name="Priya Sharma",  email="priya.sharma@tma.com",  contact="9811000002", experience="6 years",  specialization="Forest & Nature Treks"),
-    dict(name="Rahul Singh",   email="rahul.singh@tma.com",   contact="9811000003", experience="5 years",  specialization="Desert & Plateau Treks"),
-    dict(name="Neha Verma",    email="neha.verma@tma.com",    contact="9811000004", experience="7 years",  specialization="River & Valley Treks"),
-    dict(name="Vikram Joshi",  email="vikram.joshi@tma.com",  contact="9811000005", experience="10 years", specialization="Technical Treks"),
-    dict(name="Ananya Kapoor", email="ananya.kapoor@tma.com", contact="9811000006", experience="4 years",  specialization="Beginner & Easy Treks"),
-    dict(name="Rohan Patel",   email="rohan.patel@tma.com",   contact="9811000007", experience="6 years",  specialization="Camping & Navigation"),
-    dict(name="Simran Kaur",   email="simran.kaur@tma.com",   contact="9811000008", experience="5 years",  specialization="Winter Treks"),
+    dict(name="Arjun Mehta",   email="arjun.mehta@tma.com",   contact="9811000001", experience="5-10 years", specialization="High Altitude Treks"),
+    dict(name="Priya Sharma",  email="priya.sharma@tma.com",  contact="9811000002", experience="5-10 years", specialization="Forest & Nature Treks"),
+    dict(name="Rahul Singh",   email="rahul.singh@tma.com",   contact="9811000003", experience="3-5 years",  specialization="Desert & Plateau Treks"),
+    dict(name="Neha Verma",    email="neha.verma@tma.com",    contact="9811000004", experience="5-10 years", specialization="River & Valley Treks"),
+    dict(name="Vikram Joshi",  email="vikram.joshi@tma.com",  contact="9811000005", experience="10+ years",  specialization="Technical Treks"),
+    dict(name="Ananya Kapoor", email="ananya.kapoor@tma.com", contact="9811000006", experience="3-5 years",  specialization="Beginner & Easy Treks"),
+    dict(name="Rohan Patel",   email="rohan.patel@tma.com",   contact="9811000007", experience="5-10 years", specialization="Camping & Navigation"),
+    dict(name="Simran Kaur",   email="simran.kaur@tma.com",   contact="9811000008", experience="3-5 years",  specialization="Winter Treks"),
 ]
 
 TREKKER_DATA = [
