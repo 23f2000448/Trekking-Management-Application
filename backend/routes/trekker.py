@@ -61,6 +61,22 @@ def update_profile():
     if not isinstance(data, dict) or not data:
         return jsonify({"error": "Request body must be a non-empty JSON object"}), 400
 
+    if "name" in data:
+        name = (data["name"] or "").strip()
+
+        if not name:
+            return jsonify({"error": "Name cannot be empty."}), 400
+        
+        if len(name) < 2:
+            return jsonify({"error": "Name must be at least 2 characters."}), 400
+        
+        if len(name) > 120:
+            return jsonify({"error": "Name must be 120 characters or fewer."}), 400
+        
+        if not all(c.isalpha() or c.isspace() for c in name):
+            return jsonify({"error": "Name must contain only letters and spaces."}), 400
+        trekker.user.name = name
+
     if "contact" in data:
         contact = (data["contact"] or "").strip()
 

@@ -18,10 +18,9 @@
         </select>
         <select class="form-select form-select-sm" v-model="filterDuration" style="width: 130px;">
           <option value="">Any Duration</option>
-          <option value="1">1 day</option>
-          <option value="3">3 days</option>
-          <option value="5">5 days</option>
-          <option value="7">7 days</option>
+          <option v-for="d in uniqueDurations" :key="d" :value="d">
+            {{ d }} {{ d === 1 ? 'day' : 'days' }}
+          </option>
         </select>
       </div>
     </div>
@@ -108,4 +107,9 @@ function formatDate(isoDate) {
     day: 'numeric', month: 'short', year: 'numeric',
   })
 }
+
+const uniqueDurations = computed(() =>
+  [...new Set(props.treks.map(t => t.duration))].sort((a, b) => a - b)
+)
+
 </script>
