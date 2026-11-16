@@ -1,4 +1,7 @@
+from datetime import date
+
 from flask import Blueprint, g, jsonify, request
+
 from models import db, BookingStatus, Trek, TrekStatus, Staff 
 from utils.decorators import staff_required
 
@@ -157,7 +160,12 @@ def complete_trek(id):
         return jsonify({
             "error": "You are not assigned to this trek"
         }), 403
-
+    
+    if trek.end_date > date.today():
+        return jsonify({
+            "error": "Trek cannot be marked as completed before its end date"
+        }), 400
+    
     if trek.status != TrekStatus.CLOSED:
         return jsonify({
             "error": "Close the trek before marking it as completed"
@@ -210,7 +218,16 @@ def update_profile():
         return jsonify({"error": "Request body must be a non-empty JSON object"}), 400
 
     if "contact" in data:
-        staff.contact = (data["contact"] or "").strip()
+        contact = (data["contact"] or "").strip()
+
+        if contact and not contact.isdigit():
+            return jsonify({"error": "Contact must contain only digits."}), 400
+
+        if contact and len(contact) != 10:
+            return jsonify({"error": "Contact must be exactly 10 digits."}), 400
+
+        staff.contact = contact
+        
     if "experience" in data:
         staff.experience = (data["experience"] or "").strip()
     if "specialization" in data:
