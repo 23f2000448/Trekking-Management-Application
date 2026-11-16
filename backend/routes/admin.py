@@ -303,6 +303,9 @@ def update_trek(id):
     if not trek:
         return jsonify({"error": "Trek not found"}), 404
 
+    if trek.status == TrekStatus.COMPLETED:
+        return jsonify({"error": "Completed treks cannot be edited."}), 400
+
     data = request.get_json(silent=True)
     if not data:
         return jsonify({"error": "Request body must be JSON."}), 400
@@ -313,7 +316,11 @@ def update_trek(id):
     trek.duration = data.get("duration", trek.duration)
     
     try:
-        trek.slots = int(data.get("slots", trek.slots))
+        new_slots = int(data.get("slots", trek.slots))
+        booked_count = Booking.query.filter_by(trek_id=trek.id, status=BookingStatus.BOOKED).count()
+        if new_slots < booked_count:
+            return jsonify({"error": f"Slots cannot be less than current bookings ({booked_count})."}), 400
+        trek.slots = new_slots
 
         if data.get("startDate"):
             trek.start_date = date.fromisoformat(data["startDate"])
