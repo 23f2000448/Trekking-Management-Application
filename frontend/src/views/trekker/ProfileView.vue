@@ -59,7 +59,6 @@ import { reactive, ref, onMounted } from 'vue';
 import { apiFetch } from '@/services/api.js';
 import AppLayout from '@/components/AppLayout.vue';
 import TrekkerSidebar from '@/components/trekker/TrekkerSidebar.vue';
-import StaffForm from '../admin/staff/StaffForm.vue';
 
 const profile = ref({});
 const form = reactive({ contact: '' });
