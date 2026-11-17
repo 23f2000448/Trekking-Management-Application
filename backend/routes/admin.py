@@ -819,8 +819,6 @@ def email_report_csv():
 @admin_bp.route("/reports/monthly", methods=["GET"])
 @admin_required
 def get_monthly_report():
-    from sqlalchemy import func
-
     month = request.args.get("month", type=int)
     year = request.args.get("year", type=int)
 
