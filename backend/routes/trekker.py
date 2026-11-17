@@ -137,6 +137,28 @@ def book_trek(id):
     if active_bookings >= trek.slots:
         return jsonify({"error": "No slots available for this trek"}), 400
 
+    # Prevent booking a trek whose dates overlap with any existing active booking.
+    # Two date ranges [s1, e1] and [s2, e2] overlap when s1 <= e2 AND s2 <= e1.
+    user_active = (
+        Booking.query
+        .filter(
+            Booking.user_id == g.current_user_id,
+            Booking.status != BookingStatus.CANCELLED,
+            Booking.trek_id != id,
+        )
+        .all()
+    )
+    for b in user_active:
+        other = b.trek
+        if trek.start_date <= other.end_date and trek.end_date >= other.start_date:
+            return jsonify({
+                "error": (
+                    f"Date conflict with your booking for \"{other.name}\" "
+                    f"({other.start_date.isoformat()} – {other.end_date.isoformat()}). "
+                    "Please cancel that booking before booking this trek."
+                )
+            }), 409
+
     if existing and existing.status == BookingStatus.CANCELLED:
         existing.status = BookingStatus.BOOKED
     else:
