@@ -30,16 +30,17 @@ A full-stack web application for managing trekking activities — trek creation,
 - Create and manage staff accounts; blacklist or reactivate users
 - View and manage all bookings; export full booking list as CSV via email
 - Reports page with booking stats and most popular treks
-- Full trekking history with filtering; export as CSV via email
+- Full trekking history; export as CSV via email
+- Monthly activity reports (on-demand or scheduled)
 
 ### Staff
 - Dashboard showing only assigned treks
 - View trek details and participant list
-- Update available slots, trek status (Open → Closed → Completed)
+- Update available slots and trek status (Open → Closed → Completed)
 - Edit own profile
 
 ### Trekker
-- Browse and search/filter available treks by name, location, difficulty, date
+- Browse and search/filter available treks by name, difficulty, and duration
 - Book and cancel treks; view booking history
 - Export full trekking history as CSV via email
 - Edit own profile
@@ -47,7 +48,7 @@ A full-stack web application for managing trekking activities — trek creation,
 ### System
 - JWT-based authentication with per-role route guards (Flask decorators + Vue Router)
 - Overbooking and duplicate booking prevention enforced at the backend
-- Redis caching for trek listings (5-minute TTL); cache invalidated on booking or cancellation
+- Redis caching for trek listings (5-minute TTL); cache invalidated on booking, cancellation, or trek status/slot updates
 - Celery async jobs: daily trek reminders, monthly admin report, and user-triggered CSV exports
 
 ---
@@ -55,13 +56,12 @@ A full-stack web application for managing trekking activities — trek creation,
 ## Trek Status Flow
 
 ```
-PENDING → APPROVED → OPEN → CLOSED → COMPLETED
+PENDING → OPEN → CLOSED → COMPLETED
 ```
 
 | Status | Who sets it | Trekkers can book |
 |---|---|---|
 | PENDING | Admin (on creation) | No |
-| APPROVED | Admin | No |
 | OPEN | Staff | Yes |
 | CLOSED | Staff | No |
 | COMPLETED | Staff | No |
@@ -76,7 +76,7 @@ PENDING → APPROVED → OPEN → CLOSED → COMPLETED
 | `Trekker` | Extends `User`; stores `contact` |
 | `Staff` | Extends `User`; stores `contact`, `experience`, `specialization` |
 | `Trek` | `name`, `location`, `difficulty` (easy/moderate/hard), `duration`, `slots`, `start_date`, `end_date`, `status`, `staff_id` |
-| `Booking` | `user_id`, `trek_id`, `booking_date`, `status` (booked/cancelled/completed), `payment_status` (pending/paid/refunded) |
+| `Booking` | `user_id`, `trek_id`, `booking_date`, `status` (booked/cancelled/completed) |
 
 ---
 
@@ -118,7 +118,7 @@ PENDING → APPROVED → OPEN → CLOSED → COMPLETED
 │       ├── stores/
 │       │   └── auth.js          # Pinia store: token, role, user identity
 │       ├── services/
-│       │   └── api.js           # Axios instance with base URL and auth header injection
+│       │   └── api.js           # Fetch wrapper with base URL and auth header injection
 │       ├── router/
 │       │   └── index.js         # Vue Router with per-role navigation guards
 │       └── utils/
@@ -206,9 +206,9 @@ All protected routes require `Authorization: Bearer <token>` in the request head
 |---|---|
 | `POST /api/auth/register` | Register a new trekker account |
 | `POST /api/auth/login` | Login for any role; returns JWT |
-| `GET/POST/PUT/DELETE /api/admin/...` | Admin-only: treks, staff, trekkers, bookings |
-| `GET/PUT /api/staff/...` | Staff-only: assigned treks, participants, status updates |
-| `GET/POST/DELETE /api/trekker/...` | Trekker-only: browse treks, book, cancel, history, export |
+| `GET/POST/PUT/DELETE /api/admin/...` | Admin-only: treks, staff, trekkers, bookings, reports |
+| `GET/PUT /api/staff/...` | Staff-only: assigned trek operations |
+| `GET/POST/PUT /api/trekker/...` | Trekker-only: browse treks, book, cancel, history, export |
 
 ---
 

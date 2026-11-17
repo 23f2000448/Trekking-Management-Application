@@ -7,17 +7,47 @@ Vue 3 single-page application built with Vite and Bootstrap 5.
 - Vue Router
 - Pinia (auth store)
 - Bootstrap 5 + Bootstrap Icons
-- Axios-less fetch wrapper (`src/services/api.js`)
+- Fetch-based API wrapper (`src/services/api.js`)
 
 ## Project Structure
+
+```
 src/
-├── components/     # Reusable UI components (admin, staff, trekker)
-├── views/          # Route-level page components
-├── router/         # Vue Router configuration
-├── stores/         # Pinia stores (auth)
-├── services/       # API fetch wrapper
-└── utils/          # Helpers (debounce)
+├── views/
+│   ├── auth/        # LoginView, RegisterView
+│   ├── admin/       # Dashboard, ManageTreks, TrekForm, ManageStaff, StaffForm,
+│   │                # ManageTrekkers, ManageBookings, Reports, TrekkingHistory
+│   ├── staff/       # DashboardView, TrekDetailView, ParticipantsView, ProfileView
+│   └── trekker/     # DashboardView, ProfileView
+├── components/
+│   ├── AppLayout.vue
+│   ├── admin/       # Table components for treks, staff, trekkers, bookings, history
+│   │   └── reports/ # BookingStats, TrekStats, PopularTreks
+│   ├── staff/       # AssignedTreksTable, ParticipantsTable, TrekInfoCard, TrekUpdateForm
+│   └── trekker/     # AvailableTreksTable, BookingsTable
+├── stores/
+│   └── auth.js      # Pinia store: token, role, user identity
+├── services/
+│   └── api.js       # Fetch wrapper with base URL and auth header injection
+├── router/
+│   └── index.js     # Vue Router with per-role navigation guards
+└── utils/
+    └── debounce.js  # Debounce helper for search inputs
+```
 
 ## Setup
+
+```bash
 npm install
 npm run dev
+```
+
+## Scripts
+
+```bash
+npm run dev       # development server (Vite) — http://localhost:5173
+npm run build     # production build
+npm run preview   # preview production build locally
+npm run lint      # run oxlint + eslint with auto-fix
+npm run format    # run prettier on src/
+```
