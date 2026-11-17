@@ -2,6 +2,7 @@ from datetime import date
 
 from flask import Blueprint, g, jsonify, request
 
+from cache import cache
 from models import db, BookingStatus, Trek, TrekStatus, Staff 
 from utils.decorators import staff_required
 
@@ -139,6 +140,7 @@ def update_trek(id):
     if "status" in data:
         trek.status = status
 
+    cache.delete("open_treks")
     db.session.commit()
 
     return jsonify({"message": "Trek updated successfully"}), 200
@@ -178,6 +180,7 @@ def complete_trek(id):
             if booking.status == BookingStatus.BOOKED:
                 booking.status = BookingStatus.COMPLETED
 
+        cache.delete("open_treks")
         db.session.commit()
 
     except Exception:

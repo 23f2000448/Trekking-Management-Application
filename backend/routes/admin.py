@@ -344,7 +344,8 @@ def update_trek(id):
 
     except (ValueError, TypeError):
         return jsonify({"error": "Invalid date, status, difficulty, or slots."}), 400
-    
+
+    cache.delete("open_treks")
     db.session.commit()
 
     return jsonify({"message": "Trek updated successfully"}), 200
