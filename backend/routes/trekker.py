@@ -15,7 +15,7 @@ def get_trekker_by_user_id(user_id):
     return Trekker.query.filter_by(user_id=user_id).first()
 
 
-def _build_trek_list(search="", difficulty="", location="", duration=""):
+def _build_trek_list():
     treks = Trek.query.filter_by(status=TrekStatus.OPEN).all()
 
     return [
