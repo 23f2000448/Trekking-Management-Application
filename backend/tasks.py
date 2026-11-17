@@ -60,75 +60,238 @@ def send_daily_reminders():
 @celery.task(name="tasks.send_monthly_report")
 def send_monthly_report():
 
-    total_treks = Trek.query.count()
-    completed_treks = Trek.query.filter_by(status=TrekStatus.COMPLETED).count()
-    open_treks = Trek.query.filter_by(status=TrekStatus.OPEN).count()
+    # This task runs on the 1st of every month (via Celery Beat).
+    # "today" is the 1st, so yesterday falls in the previous month.
+    today = date.today()
+    first_of_this_month = today.replace(day=1)
+    period_start = (first_of_this_month - timedelta(days=1)).replace(day=1)
+    period_end   = first_of_this_month   # exclusive upper bound
 
+    month_label = period_start.strftime("%B %Y")  # e.g. "January 2025"
+
+    # Treks that started in the report month and are marked completed
+    completed_treks = Trek.query.filter(
+        Trek.status == TrekStatus.COMPLETED,
+        Trek.start_date >= period_start,
+        Trek.start_date < period_end,
+    ).count()
+
+    # All bookings for treks that started in the report month
+    total_bookings = (
+        db.session.query(Booking)
+        .join(Trek, Booking.trek_id == Trek.id)
+        .filter(
+            Trek.start_date >= period_start,
+            Trek.start_date < period_end,
+        )
+        .count()
+    )
+
+    # Unique participants (non-cancelled) for treks in the report month
     total_participants = (
         db.session.query(Booking.user_id)
-        .filter(Booking.status != BookingStatus.CANCELLED)
+        .join(Trek, Booking.trek_id == Trek.id)
+        .filter(
+            Booking.status != BookingStatus.CANCELLED,
+            Trek.start_date >= period_start,
+            Trek.start_date < period_end,
+        )
         .distinct()
         .count()
     )
 
-    total_bookings = Booking.query.count()
-
-    # Top 5 most booked treks
+    # Top 5 most booked treks in the report month (non-cancelled bookings only)
     popular = (
         db.session.query(Trek.name, func.count(Booking.id).label("cnt"))
         .join(Booking, Booking.trek_id == Trek.id)
-        .filter(Booking.status != BookingStatus.CANCELLED)
+        .filter(
+            Booking.status != BookingStatus.CANCELLED,
+            Trek.start_date >= period_start,
+            Trek.start_date < period_end,
+        )
         .group_by(Trek.id)
         .order_by(func.count(Booking.id).desc())
         .limit(5)
         .all()
     )
 
-    popular_rows = "".join(
-        f"<tr><td>{i+1}</td><td>{name}</td><td>{cnt}</td></tr>"
-        for i, (name, cnt) in enumerate(popular)
-    )
+    # Build popular-treks table rows; show a fallback message when there is no data
+    if popular:
+        popular_rows = "".join(
+            f"""
+            <tr>
+                <td style="padding: 10px 14px; border-bottom: 1px solid #e5e7eb;">{i + 1}</td>
+                <td style="padding: 10px 14px; border-bottom: 1px solid #e5e7eb;">{name}</td>
+                <td style="padding: 10px 14px; border-bottom: 1px solid #e5e7eb; text-align: center;">{cnt}</td>
+            </tr>"""
+            for i, (name, cnt) in enumerate(popular)
+        )
+    else:
+        popular_rows = """
+            <tr>
+                <td colspan="3" style="padding: 14px; text-align: center; color: #6b7280;">
+                    No trek activity recorded for this period.
+                </td>
+            </tr>"""
 
-    html_body = f"""
-    <html>
-    <body style="font-family: Arial, sans-serif; padding: 20px;">
-        <h2>Monthly Trekking Activity Report</h2>
-        <p>Generated on: {date.today()}</p>
-        <hr>
+    html_body = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monthly Trekking Report — {month_label}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f3f4f6; font-family: Arial, sans-serif;">
 
-        <h3>Summary</h3>
-        <table border="1" cellpadding="8" cellspacing="0">
-            <tr><th>Metric</th><th>Count</th></tr>
-            <tr><td>Total Treks</td><td>{total_treks}</td></tr>
-            <tr><td>Completed Treks</td><td>{completed_treks}</td></tr>
-            <tr><td>Open Treks</td><td>{open_treks}</td></tr>
-            <tr><td>Total Bookings</td><td>{total_bookings}</td></tr>
-            <tr><td>Unique Participants</td><td>{total_participants}</td></tr>
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f3f4f6; padding: 32px 0;">
+    <tr>
+      <td align="center">
+
+        <!-- Card container -->
+        <table width="600" cellpadding="0" cellspacing="0"
+               style="background-color: #ffffff; border-radius: 8px;
+                      box-shadow: 0 1px 4px rgba(0,0,0,0.08); overflow: hidden;">
+
+          <!-- Header -->
+          <tr>
+            <td style="background-color: #1d4ed8; padding: 28px 32px;">
+              <p style="margin: 0; color: #bfdbfe; font-size: 12px; letter-spacing: 0.05em;">
+                TREKKING MANAGEMENT APPLICATION
+              </p>
+              <h1 style="margin: 6px 0 0; color: #ffffff; font-size: 22px; font-weight: 700;">
+                Monthly Activity Report
+              </h1>
+              <p style="margin: 6px 0 0; color: #93c5fd; font-size: 14px;">
+                {month_label}
+              </p>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding: 32px;">
+
+              <!-- Summary stats -->
+              <h2 style="margin: 0 0 16px; font-size: 15px; font-weight: 700;
+                          color: #111827; text-transform: uppercase; letter-spacing: 0.04em;">
+                Summary
+              </h2>
+
+              <table width="100%" cellpadding="0" cellspacing="0"
+                     style="border: 1px solid #e5e7eb; border-radius: 6px;
+                            border-collapse: separate; border-spacing: 0; overflow: hidden;">
+                <thead>
+                  <tr style="background-color: #f9fafb;">
+                    <th style="padding: 10px 14px; text-align: left; font-size: 13px;
+                                color: #6b7280; border-bottom: 1px solid #e5e7eb;">
+                      Metric
+                    </th>
+                    <th style="padding: 10px 14px; text-align: center; font-size: 13px;
+                                color: #6b7280; border-bottom: 1px solid #e5e7eb;">
+                      Count
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="padding: 10px 14px; border-bottom: 1px solid #e5e7eb; font-size: 14px; color: #374151;">
+                      Treks Conducted
+                    </td>
+                    <td style="padding: 10px 14px; border-bottom: 1px solid #e5e7eb;
+                                text-align: center; font-size: 14px; font-weight: 700; color: #1d4ed8;">
+                      {completed_treks}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 10px 14px; border-bottom: 1px solid #e5e7eb; font-size: 14px; color: #374151;">
+                      Total Bookings
+                    </td>
+                    <td style="padding: 10px 14px; border-bottom: 1px solid #e5e7eb;
+                                text-align: center; font-size: 14px; font-weight: 700; color: #1d4ed8;">
+                      {total_bookings}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 10px 14px; font-size: 14px; color: #374151;">
+                      Unique Participants
+                    </td>
+                    <td style="padding: 10px 14px; text-align: center;
+                                font-size: 14px; font-weight: 700; color: #1d4ed8;">
+                      {total_participants}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- Spacer -->
+              <div style="height: 28px;"></div>
+
+              <!-- Popular treks -->
+              <h2 style="margin: 0 0 16px; font-size: 15px; font-weight: 700;
+                          color: #111827; text-transform: uppercase; letter-spacing: 0.04em;">
+                Top Treks This Month
+              </h2>
+
+              <table width="100%" cellpadding="0" cellspacing="0"
+                     style="border: 1px solid #e5e7eb; border-radius: 6px;
+                            border-collapse: separate; border-spacing: 0; overflow: hidden;">
+                <thead>
+                  <tr style="background-color: #f9fafb;">
+                    <th style="padding: 10px 14px; text-align: left; font-size: 13px;
+                                color: #6b7280; border-bottom: 1px solid #e5e7eb; width: 36px;">
+                      #
+                    </th>
+                    <th style="padding: 10px 14px; text-align: left; font-size: 13px;
+                                color: #6b7280; border-bottom: 1px solid #e5e7eb;">
+                      Trek Name
+                    </th>
+                    <th style="padding: 10px 14px; text-align: center; font-size: 13px;
+                                color: #6b7280; border-bottom: 1px solid #e5e7eb; width: 80px;">
+                      Bookings
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {popular_rows}
+                </tbody>
+              </table>
+
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color: #f9fafb; padding: 18px 32px;
+                        border-top: 1px solid #e5e7eb;">
+              <p style="margin: 0; font-size: 12px; color: #9ca3af;">
+                This report was auto-generated by TMA on {today.strftime("%d %B %Y")}.
+                It covers trek activity from 1 {month_label} to the end of the month.
+              </p>
+            </td>
+          </tr>
+
         </table>
+        <!-- /Card container -->
 
-        <h3>Popular Treks (Top 5)</h3>
-        <table border="1" cellpadding="8" cellspacing="0">
-            <tr><th>#</th><th>Trek Name</th><th>Bookings</th></tr>
-            {popular_rows}
-        </table>
+      </td>
+    </tr>
+  </table>
 
-        <p>This report was auto-generated by TMA.</p>
-    </body>
-    </html>
-    """
+</body>
+</html>"""
 
     admin = User.query.filter_by(role=UserRole.ADMIN).first()
     if not admin:
         return "No admin found"
 
     msg = Message(
-        subject=f"Monthly Trekking Report — {date.today().strftime('%B %Y')}",
+        subject=f"Monthly Trekking Report — {month_label}",
         recipients=[admin.email],
         html=html_body,
     )
 
     mail.send(msg)
-    return f"Monthly report sent to {admin.email}"
+    return f"Monthly report for {month_label} sent to {admin.email}"
 
 
 @celery.task(name="tasks.export_trekking_history")
