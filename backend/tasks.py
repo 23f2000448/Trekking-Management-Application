@@ -4,6 +4,7 @@ import io
 from datetime import date, timedelta
 
 from flask_mail import Message
+from sqlalchemy import func
 
 from app import celery, mail
 from models import db, User, Trek, Booking, TrekStatus, BookingStatus, UserRole
@@ -73,7 +74,6 @@ def send_monthly_report():
     total_bookings = Booking.query.count()
 
     # Top 5 most booked treks
-    from sqlalchemy import func
     popular = (
         db.session.query(Trek.name, func.count(Booking.id).label("cnt"))
         .join(Booking, Booking.trek_id == Trek.id)
@@ -250,7 +250,6 @@ def export_admin_history(admin_id):
 
 @celery.task(name="tasks.export_admin_report")
 def export_admin_report(admin_id):
-    from sqlalchemy import func
 
     admin = db.session.get(User, admin_id)
     if not admin:
