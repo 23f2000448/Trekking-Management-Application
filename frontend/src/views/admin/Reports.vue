@@ -7,6 +7,20 @@
 
     <template #page-title>Reports</template>
 
+    <!-- Export toolbar -->
+    
+    <div class="d-flex justify-content-end align-items-center gap-2 mb-4">
+      <span v-if="exportMessage" class="text-success small fw-semibold">
+        {{ exportMessage }}
+      </span>
+      <button class="btn btn-outline-secondary btn-sm" @click="downloadCsv">
+        Download CSV
+      </button>
+      <button class="btn btn-outline-primary btn-sm" :disabled="isEmailing" @click="emailCsv">
+        {{ isEmailing ? 'Sending…' : 'Email CSV' }}
+      </button>
+    </div>
+
     <!-- On-demand monthly report email -->
     <div class="card shadow-sm mb-4">
       <div class="card-header fw-semibold">Email Monthly Report</div>
@@ -40,19 +54,6 @@
           {{ monthlyEmailMessage }}
         </div>
       </div>
-    </div>
-
-    <!-- Export toolbar -->
-    <div class="d-flex justify-content-end align-items-center gap-2 mb-4">
-      <span v-if="exportMessage" class="text-success small fw-semibold">
-        {{ exportMessage }}
-      </span>
-      <button class="btn btn-outline-secondary btn-sm" @click="downloadCsv">
-        Download CSV
-      </button>
-      <button class="btn btn-outline-primary btn-sm" :disabled="isEmailing" @click="emailCsv">
-        {{ isEmailing ? 'Sending…' : 'Email CSV' }}
-      </button>
     </div>
 
     <!-- Loading spinner -->
