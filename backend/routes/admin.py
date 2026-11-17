@@ -508,10 +508,14 @@ def update_staff(id):
     staff.user.name = data.get("name", staff.user.name)
     if "email" in data:
         new_email = (data["email"] or "").strip().lower()
-        
+
         if new_email != staff.user.email:
-            if User.query.filter_by(email=new_email).first():
-                return jsonify({"error": "A user with this email already exists."}), 409   
+            existing_user = User.query.filter_by(email=new_email).first()
+
+            if existing_user:
+                return jsonify({
+                    "error": "A user with this email already exists."
+                }), 409
         
         staff.user.email = new_email
 
@@ -815,3 +819,111 @@ def email_report_csv():
     admin_id = int(get_jwt_identity())
     export_admin_report.delay(admin_id)
     return jsonify({"message": "Report CSV will be sent to your email shortly."}), 202
+
+
+@admin_bp.route("/reports/monthly/email", methods=["POST"])
+@admin_required
+def email_monthly_report():
+    from tasks import email_monthly_report_ondemand
+
+    data = request.get_json(silent=True)
+    if not data:
+        return jsonify({"error": "Request body must be JSON."}), 400
+
+    month = data.get("month")
+    year  = data.get("year")
+
+    if not month or not year:
+        return jsonify({"error": "Month and year are required."}), 400
+
+    try:
+        month = int(month)
+        year  = int(year)
+    except (ValueError, TypeError):
+        return jsonify({"error": "Month and year must be integers."}), 400
+
+    if not (1 <= month <= 12):
+        return jsonify({"error": "Month must be between 1 and 12."}), 400
+
+    try:
+        period_start = date(year, month, 1)
+    except ValueError:
+        return jsonify({"error": "Invalid month or year."}), 400
+
+    if period_start > date.today():
+        return jsonify({"error": "Cannot generate a report for a future month."}), 400
+
+    admin_id = int(get_jwt_identity())
+    email_monthly_report_ondemand.delay(admin_id, month, year)
+
+    period_label = period_start.strftime("%B %Y")
+    return jsonify({"message": f"Report for {period_label} will be sent to your email shortly."}), 202
+
+
+@admin_bp.route("/reports/monthly", methods=["GET"])
+@admin_required
+def get_monthly_report():
+
+    month = request.args.get("month", type=int)
+    year = request.args.get("year", type=int)
+
+    if not month or not year:
+        return jsonify({"error": "Month and year are required."}), 400
+
+    if not (1 <= month <= 12):
+        return jsonify({"error": "Month must be between 1 and 12."}), 400
+
+    try:
+        period_start = date(year, month, 1)
+    except ValueError:
+        return jsonify({"error": "Invalid month or year."}), 400
+
+    if month == 12:
+        period_end = date(year + 1, 1, 1)
+    else:
+        period_end = date(year, month + 1, 1)
+
+    if period_start > date.today():
+        return jsonify({"error": "Cannot generate report for a future month."}), 400
+
+    completed_treks = Trek.query.filter(
+        Trek.start_date >= period_start,
+        Trek.start_date < period_end,
+        Trek.status == TrekStatus.COMPLETED
+    ).count()
+
+    total_bookings = Booking.query.join(Trek, Booking.trek_id == Trek.id).filter(
+        Trek.start_date >= period_start,
+        Trek.start_date < period_end
+    ).count()
+
+    total_participants = db.session.query(Booking.user_id).join(Trek, Booking.trek_id == Trek.id).filter(
+        Booking.status != BookingStatus.CANCELLED,
+        Trek.start_date >= period_start,
+        Trek.start_date < period_end
+    ).distinct().count()
+
+    popular = (
+        db.session.query(Trek.id, Trek.name, func.count(Booking.id).label("cnt"))
+        .join(Booking, Booking.trek_id == Trek.id)
+        .filter(
+            Booking.status != BookingStatus.CANCELLED,
+            Trek.start_date >= period_start,
+            Trek.start_date < period_end
+        )
+        .group_by(Trek.id)
+        .order_by(func.count(Booking.id).desc())
+        .limit(5)
+        .all()
+    )
+
+    return jsonify({
+        "period": period_start.strftime("%B %Y"),
+        "completed_treks": completed_treks,
+        "total_bookings": total_bookings,
+        "total_participants": total_participants,
+        "popular_treks": [
+            {"trek_id": tid, "trek_name": name, "bookings": cnt}
+            for tid, name, cnt in popular
+        ]
+    }), 200
