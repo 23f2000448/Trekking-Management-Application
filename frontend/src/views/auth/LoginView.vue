@@ -36,16 +36,22 @@
 <script setup>
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 
 import { apiFetch } from '@/services/api';
 import { useAuthStore } from '@/stores/auth.js';
 
+const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
 
 const email = ref('');
 const password = ref('');
 const errorMessage = ref('');
+
+errorMessage.value = route.query.reason === 'deactivated'
+  ? 'Your account has been deactivated.'
+  : errorMessage.value;
 
 async function login() {
   errorMessage.value = '';

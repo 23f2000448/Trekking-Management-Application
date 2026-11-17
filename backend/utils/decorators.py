@@ -7,6 +7,8 @@ from flask_jwt_extended import (
     verify_jwt_in_request,
 )
 
+from models import db, User, UserStatus
+
 
 def role_required(role, *, store_identity=False): #argument after * must be passed using its parameter name.
 
@@ -20,8 +22,14 @@ def role_required(role, *, store_identity=False): #argument after * must be pass
                     "error": f"{role.capitalize()} access required."
                 }), 403
 
+            user_id = int(get_jwt_identity())
+            user = db.session.get(User, user_id)
+            if not user or user.status == UserStatus.BLACKLISTED:
+                return jsonify({"error": "Your account has been deactivated."}), 403
+
+
             if store_identity:
-                g.current_user_id = int(get_jwt_identity())
+                g.current_user_id = user_id
 
             return fn(*args, **kwargs)
 
