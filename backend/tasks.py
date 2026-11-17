@@ -147,14 +147,15 @@ def export_trekking_history(user_id):
 
     # Header row
     writer.writerow([
-        "Booking ID", "Trek Name", "Location",
-        "Difficulty", "Start Date", "End Date",
-        "Booking Date", "Booking Status"
+        "User ID", "User Name", "Booking ID", "Trek Name", "Location",
+        "Difficulty", "Start Date", "End Date", "Booking Date", "Booking Status"
     ])
 
     # One row per booking
     for b in bookings:
         writer.writerow([
+            user.id,
+            user.name,
             b.id,
             b.trek.name,
             b.trek.location,
