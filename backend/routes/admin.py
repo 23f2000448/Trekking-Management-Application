@@ -506,7 +506,14 @@ def update_staff(id):
         return jsonify({"error": "Request body must be JSON."}), 400
 
     staff.user.name = data.get("name", staff.user.name)
-    staff.user.email = data.get("email", staff.user.email)
+    if "email" in data:
+        new_email = (data["email"] or "").strip().lower()
+        
+        if new_email != staff.user.email:
+            if User.query.filter_by(email=new_email).first():
+                return jsonify({"error": "A user with this email already exists."}), 409
+            
+    staff.user.email = new_email
     staff.experience = data.get("experience", staff.experience)
     staff.specialization = data.get(
         "specialization",
