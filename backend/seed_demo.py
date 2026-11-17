@@ -17,7 +17,7 @@ from models import (
     User, Trekker, Staff, Trek, Booking,
     UserRole, UserStatus,
     TrekDifficulty, TrekStatus,
-    BookingStatus, PaymentStatus,
+    BookingStatus
 )
 from werkzeug.security import generate_password_hash
 from datetime import date, datetime, timezone
@@ -95,78 +95,78 @@ TREK_DATA = [
 
 BOOKING_DATA = [
     # Trek 0 - Triund (COMPLETED)
-    (0,  0, BookingStatus.COMPLETED, PaymentStatus.PAID),
-    (1,  0, BookingStatus.COMPLETED, PaymentStatus.PAID),
-    (2,  0, BookingStatus.COMPLETED, PaymentStatus.PAID),
-    (3,  0, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
-    (4,  0, BookingStatus.COMPLETED, PaymentStatus.PAID),
-    (5,  0, BookingStatus.COMPLETED, PaymentStatus.PAID),
+    (0,  0, BookingStatus.COMPLETED),
+    (1,  0, BookingStatus.COMPLETED),
+    (2,  0, BookingStatus.COMPLETED),
+    (3,  0, BookingStatus.CANCELLED),
+    (4,  0, BookingStatus.COMPLETED),
+    (5,  0, BookingStatus.COMPLETED),
     # Trek 1 - Nag Tibba (COMPLETED)
-    (6,  1, BookingStatus.COMPLETED, PaymentStatus.PAID),
-    (7,  1, BookingStatus.COMPLETED, PaymentStatus.PAID),
-    (8,  1, BookingStatus.COMPLETED, PaymentStatus.PAID),
-    (9,  1, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
-    (10, 1, BookingStatus.COMPLETED, PaymentStatus.PAID),
+    (6,  1, BookingStatus.COMPLETED),
+    (7,  1, BookingStatus.COMPLETED),
+    (8,  1, BookingStatus.COMPLETED),
+    (9,  1, BookingStatus.CANCELLED),
+    (10, 1, BookingStatus.COMPLETED),
     # Trek 2 - Kheerganga (COMPLETED)
-    (11, 2, BookingStatus.COMPLETED, PaymentStatus.PAID),
-    (12, 2, BookingStatus.COMPLETED, PaymentStatus.PAID),
-    (0,  2, BookingStatus.COMPLETED, PaymentStatus.PAID),
-    (1,  2, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
-    (2,  2, BookingStatus.COMPLETED, PaymentStatus.PAID),
+    (11, 2, BookingStatus.COMPLETED),
+    (12, 2, BookingStatus.COMPLETED),
+    (0,  2, BookingStatus.COMPLETED),
+    (1,  2, BookingStatus.CANCELLED),
+    (2,  2, BookingStatus.COMPLETED),
     # Trek 3 - Beas Kund (COMPLETED)
-    (3,  3, BookingStatus.COMPLETED, PaymentStatus.PAID),
-    (4,  3, BookingStatus.COMPLETED, PaymentStatus.PAID),
-    (5,  3, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
-    (6,  3, BookingStatus.COMPLETED, PaymentStatus.PAID),
+    (3,  3, BookingStatus.COMPLETED),
+    (4,  3, BookingStatus.COMPLETED),
+    (5,  3, BookingStatus.CANCELLED),
+    (6,  3, BookingStatus.COMPLETED),
     # Trek 4 - Prashar Lake (CLOSED)
-    (7,  4, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (8,  4, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (9,  4, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
-    (10, 4, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (11, 4, BookingStatus.BOOKED, PaymentStatus.PENDING),
+    (7,  4, BookingStatus.BOOKED),
+    (8,  4, BookingStatus.BOOKED),
+    (9,  4, BookingStatus.CANCELLED),
+    (10, 4, BookingStatus.BOOKED),
+    (11, 4, BookingStatus.BOOKED),
     # Trek 5 - Hampta Pass (CLOSED)
-    (12, 5, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (13, 5, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (14, 5, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
-    (15, 5, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (16, 5, BookingStatus.BOOKED, PaymentStatus.PENDING),
+    (12, 5, BookingStatus.BOOKED),
+    (13, 5, BookingStatus.BOOKED),
+    (14, 5, BookingStatus.CANCELLED),
+    (15, 5, BookingStatus.BOOKED),
+    (16, 5, BookingStatus.BOOKED),
     # Trek 6 - Brahmatal (OPEN)
-    (0,  6, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (3,  6, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (6,  6, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
-    (9,  6, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (12, 6, BookingStatus.BOOKED, PaymentStatus.PENDING),
+    (0,  6, BookingStatus.BOOKED),
+    (3,  6, BookingStatus.BOOKED),
+    (6,  6, BookingStatus.CANCELLED),
+    (9,  6, BookingStatus.BOOKED),
+    (12, 6, BookingStatus.BOOKED),
     # Trek 7 - Kedarkantha (OPEN)
-    (1,  7, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (4,  7, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (7,  7, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
-    (10, 7, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (13, 7, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (16, 7, BookingStatus.BOOKED, PaymentStatus.PENDING),
+    (1,  7, BookingStatus.BOOKED),
+    (4,  7, BookingStatus.BOOKED),
+    (7,  7, BookingStatus.CANCELLED),
+    (10, 7, BookingStatus.BOOKED),
+    (13, 7, BookingStatus.BOOKED),
+    (16, 7, BookingStatus.BOOKED),
     # Trek 8 - Dayara Bugyal (OPEN)
-    (2,  8, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (5,  8, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (8,  8, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
-    (11, 8, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (17, 8, BookingStatus.BOOKED, PaymentStatus.PENDING),
+    (2,  8, BookingStatus.BOOKED),
+    (5,  8, BookingStatus.BOOKED),
+    (8,  8, BookingStatus.CANCELLED),
+    (11, 8, BookingStatus.BOOKED),
+    (17, 8, BookingStatus.BOOKED),
     # Trek 9 - Sandakphu (OPEN)
-    (14, 9, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (15, 9, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (18, 9, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
-    (19, 9, BookingStatus.BOOKED, PaymentStatus.PAID),
+    (14, 9, BookingStatus.BOOKED),
+    (15, 9, BookingStatus.BOOKED),
+    (18, 9, BookingStatus.CANCELLED),
+    (19, 9, BookingStatus.BOOKED),
     # Trek 10 - Roopkund (OPEN)
-    (3,  10, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (7,  10, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (11, 10, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
-    (15, 10, BookingStatus.BOOKED, PaymentStatus.PAID),
+    (3,  10, BookingStatus.BOOKED),
+    (7,  10, BookingStatus.BOOKED),
+    (11, 10, BookingStatus.CANCELLED),
+    (15, 10, BookingStatus.BOOKED),
     # Trek 11 - Tarsar Marsar (OPEN, no staff)
-    (1,  11, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (5,  11, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (9,  11, BookingStatus.BOOKED, PaymentStatus.PENDING),
+    (1,  11, BookingStatus.BOOKED),
+    (5,  11, BookingStatus.BOOKED),
+    (9,  11, BookingStatus.BOOKED),
     # Trek 12 - Pin Parvati (OPEN)
-    (16, 12, BookingStatus.BOOKED, PaymentStatus.PAID),
-    (17, 12, BookingStatus.CANCELLED, PaymentStatus.REFUNDED),
-    (18, 12, BookingStatus.BOOKED, PaymentStatus.PAID),
+    (16, 12, BookingStatus.BOOKED),
+    (17, 12, BookingStatus.CANCELLED),
+    (18, 12, BookingStatus.BOOKED),
 ]
 
 
@@ -244,13 +244,12 @@ def seed():
 
         # Bookings
         count = 0
-        for trekker_idx, trek_idx, b_status, p_status in BOOKING_DATA:
+        for trekker_idx, trek_idx, b_status, in BOOKING_DATA:
             booking = Booking(
                 user_id=trekker_users[trekker_idx].id,
                 trek_id=treks[trek_idx].id,
                 booking_date=utcnow(),
                 status=b_status,
-                payment_status=p_status,
             )
             db.session.add(booking)
             count += 1
