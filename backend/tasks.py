@@ -65,12 +65,13 @@ def _build_monthly_report_html(period_start, period_end):
 
     month_label = period_start.strftime("%B %Y")  # e.g. "January 2025"
 
-    # Treks that started in the report month and are marked completed
-    completed_treks = Trek.query.filter(
+    # Count + names of treks that were completed in this period
+    conducted_treks_list = Trek.query.filter(
         Trek.status == TrekStatus.COMPLETED,
         Trek.start_date >= period_start,
         Trek.start_date < period_end,
-    ).count()
+    ).with_entities(Trek.name).all()
+    completed_treks = len(conducted_treks_list)
 
     # All bookings for treks that started in the report month
     total_bookings = (
@@ -111,7 +112,25 @@ def _build_monthly_report_html(period_start, period_end):
         .all()
     )
 
-    # Build popular-treks table rows; show a fallback message when there is no data
+    # Conducted treks rows
+    if conducted_treks_list:
+        conducted_rows = "".join(
+            f"""
+            <tr>
+                <td style="padding: 10px 14px; border-bottom: 1px solid #e5e7eb;">{i + 1}</td>
+                <td style="padding: 10px 14px; border-bottom: 1px solid #e5e7eb;">{name}</td>
+            </tr>"""
+            for i, (name,) in enumerate(conducted_treks_list)
+        )
+    else:
+        conducted_rows = """
+            <tr>
+                <td colspan="2" style="padding: 14px; text-align: center; color: #6b7280;">
+                    No treks were completed this period.
+                </td>
+            </tr>"""
+
+    # Most booked treks rows
     if popular:
         popular_rows = "".join(
             f"""
@@ -126,7 +145,7 @@ def _build_monthly_report_html(period_start, period_end):
         popular_rows = """
             <tr>
                 <td colspan="3" style="padding: 14px; text-align: center; color: #6b7280;">
-                    No trek activity recorded for this period.
+                    No booking activity recorded for this period.
                 </td>
             </tr>"""
 
@@ -215,13 +234,36 @@ def _build_monthly_report_html(period_start, period_end):
                 </tbody>
               </table>
 
+              <div style="height: 28px;"></div>
+
+              <h2 style="margin: 0 0 16px; font-size: 15px; font-weight: 700;
+                          color: #111827; text-transform: uppercase; letter-spacing: 0.04em;">
+                Treks Conducted
+              </h2>
+
+              <table width="100%" cellpadding="0" cellspacing="0"
+                     style="border: 1px solid #e5e7eb; border-radius: 6px;
+                            border-collapse: separate; border-spacing: 0; overflow: hidden;">
+                <thead>
+                  <tr style="background-color: #f9fafb;">
+                    <th style="padding: 10px 14px; text-align: left; font-size: 13px;
+                                color: #6b7280; border-bottom: 1px solid #e5e7eb; width: 36px;">#</th>
+                    <th style="padding: 10px 14px; text-align: left; font-size: 13px;
+                                color: #6b7280; border-bottom: 1px solid #e5e7eb;">Trek Name</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {conducted_rows}
+                </tbody>
+              </table>
+
               <!-- Spacer -->
               <div style="height: 28px;"></div>
 
               <!-- Popular treks -->
               <h2 style="margin: 0 0 16px; font-size: 15px; font-weight: 700;
                           color: #111827; text-transform: uppercase; letter-spacing: 0.04em;">
-                Top Treks This Month
+                Most Booked Treks
               </h2>
 
               <table width="100%" cellpadding="0" cellspacing="0"
