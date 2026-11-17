@@ -326,7 +326,8 @@ def update_trek(id):
         if trek.end_date <= trek.start_date:
             return jsonify({"error": "End date must be after start date."}), 400
 
-        if trek.duration != (trek.end_date - trek.start_date).days:
+        duration = data.get("duration", trek.duration)
+        if duration != (trek.end_date - trek.start_date).days:
             return jsonify({"error": "Duration must equal the number of days between start and end date."}), 400
 
         if data.get("status"):
@@ -338,7 +339,7 @@ def update_trek(id):
         trek.name = data.get("name", trek.name)
         trek.location = data.get("location", trek.location)
         trek.staff_id = data.get("staff_id", trek.staff_id)
-        trek.duration = data.get("duration", trek.duration)
+        trek.duration = duration
         trek.slots = new_slots
 
     except (ValueError, TypeError):
