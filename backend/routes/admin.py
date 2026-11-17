@@ -511,9 +511,10 @@ def update_staff(id):
         
         if new_email != staff.user.email:
             if User.query.filter_by(email=new_email).first():
-                return jsonify({"error": "A user with this email already exists."}), 409
-            
-    staff.user.email = new_email
+                return jsonify({"error": "A user with this email already exists."}), 409   
+        
+        staff.user.email = new_email
+
     staff.experience = data.get("experience", staff.experience)
     staff.specialization = data.get(
         "specialization",
