@@ -7,7 +7,7 @@
       <ul class="list-unstyled mb-0">
         <li><strong>Start:</strong> {{ trek.start_date }}</li>
         <li><strong>End:</strong> {{ trek.end_date }}</li>
-        <li><strong>Available Slots:</strong> {{ trek.slots }}</li>
+        <li><strong>Total Slots:</strong> {{ trek.slots }}</li>
         <li><strong>Registered:</strong> {{ trek.registered_count }}</li>
         <li>
           <strong>Status:</strong>
