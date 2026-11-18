@@ -1,0 +1,1667 @@
+openapi: 3.0.3
+info:
+  title: Trekking Management Application API
+  description: >
+    REST API for the Trekking Management Application (TMA).
+    Supports three roles — Admin, Staff, and Trekker — each with its own
+    set of endpoints. All protected endpoints require a Bearer JWT token
+    obtained from the login endpoint.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:5000
+    description: Local development server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      example:
+        error: "An error message"
+
+    Message:
+      type: object
+      properties:
+        message:
+          type: string
+      example:
+        message: "Operation successful"
+
+    # ── Auth ──────────────────────────────────────────────────────────────────
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          example: "Jane Doe"
+        email:
+          type: string
+          format: email
+          example: "jane@example.com"
+        password:
+          type: string
+          format: password
+          example: "secret123"
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: "jane@example.com"
+        password:
+          type: string
+          format: password
+          example: "secret123"
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          description: JWT access token
+        user:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            email:
+              type: string
+            role:
+              type: string
+              enum: [admin, staff, trekker]
+
+    # ── Trekker ───────────────────────────────────────────────────────────────
+    TrekkerProfile:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        contact:
+          type: string
+
+    TrekSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        location:
+          type: string
+        difficulty:
+          type: string
+          enum: [easy, moderate, hard]
+        duration:
+          type: integer
+          description: Duration in days
+        slots:
+          type: integer
+        available_slots:
+          type: integer
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        already_booked:
+          type: boolean
+
+    BookingSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        trek_id:
+          type: integer
+        trek_name:
+          type: string
+        location:
+          type: string
+        difficulty:
+          type: string
+          enum: [easy, moderate, hard]
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        booking_date:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [booked, cancelled, completed]
+        trek_status:
+          type: string
+          enum: [open, closed, completed]
+
+    HistoryRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        trek_name:
+          type: string
+        location:
+          type: string
+        difficulty:
+          type: string
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        booking_date:
+          type: string
+          format: date-time
+        status:
+          type: string
+
+    # ── Staff ─────────────────────────────────────────────────────────────────
+    StaffProfile:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        contact:
+          type: string
+        experience:
+          type: string
+        specialization:
+          type: string
+        status:
+          type: string
+          enum: [active, blacklisted]
+
+    AssignedTrekSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        location:
+          type: string
+        slots:
+          type: integer
+        registered_count:
+          type: integer
+        status:
+          type: string
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+
+    TrekDetailWithParticipants:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        location:
+          type: string
+        difficulty:
+          type: string
+        slots:
+          type: integer
+        status:
+          type: string
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        registered_count:
+          type: integer
+        participants:
+          type: array
+          items:
+            type: object
+            properties:
+              booking_id:
+                type: integer
+              user_name:
+                type: string
+              user_email:
+                type: string
+              booking_date:
+                type: string
+                format: date-time
+              status:
+                type: string
+
+    StaffTrekUpdateRequest:
+      type: object
+      properties:
+        slots:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum: [open, closed]
+
+    # ── Admin ─────────────────────────────────────────────────────────────────
+    DashboardStats:
+      type: object
+      properties:
+        total_users:
+          type: integer
+        total_treks:
+          type: integer
+        total_trekkers:
+          type: integer
+        total_staff:
+          type: integer
+        total_bookings:
+          type: integer
+
+    AdminTrekSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        location:
+          type: string
+        difficulty:
+          type: string
+        status:
+          type: string
+        slots:
+          type: integer
+
+    AdminTrekDetail:
+      allOf:
+        - $ref: '#/components/schemas/AdminTrekSummary'
+        - type: object
+          properties:
+            staff_id:
+              type: integer
+              nullable: true
+            staff_name:
+              type: string
+              nullable: true
+            duration:
+              type: integer
+            startDate:
+              type: string
+              format: date
+            endDate:
+              type: string
+              format: date
+
+    CreateTrekRequest:
+      type: object
+      required: [name, location, difficulty, slots, duration, startDate, endDate]
+      properties:
+        name:
+          type: string
+        location:
+          type: string
+        staff_id:
+          type: integer
+          nullable: true
+        difficulty:
+          type: string
+          enum: [easy, moderate, hard]
+        duration:
+          type: integer
+          description: Must equal (endDate - startDate) in days
+        slots:
+          type: integer
+          minimum: 0
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+
+    UpdateTrekRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        location:
+          type: string
+        staff_id:
+          type: integer
+          nullable: true
+        difficulty:
+          type: string
+          enum: [easy, moderate, hard]
+        duration:
+          type: integer
+        slots:
+          type: integer
+        status:
+          type: string
+          enum: [open, closed, completed]
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+
+    AdminStaffSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        experience:
+          type: string
+        specialization:
+          type: string
+        contact:
+          type: string
+        status:
+          type: string
+          enum: [active, blacklisted]
+
+    CreateStaffRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+        experience:
+          type: string
+        specialization:
+          type: string
+        contact:
+          type: string
+          pattern: '^\d{10}$'
+
+    UpdateStaffRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        experience:
+          type: string
+        specialization:
+          type: string
+        contact:
+          type: string
+          pattern: '^\d{10}$'
+
+    AdminBookingSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_name:
+          type: string
+        trek_name:
+          type: string
+        booking_date:
+          type: string
+          format: date-time
+        status:
+          type: string
+
+    Reports:
+      type: object
+      properties:
+        treks:
+          type: object
+          properties:
+            easy:
+              type: integer
+            moderate:
+              type: integer
+            hard:
+              type: integer
+        bookings:
+          type: object
+          properties:
+            total_bookings:
+              type: integer
+            booked:
+              type: integer
+            cancelled:
+              type: integer
+            completed:
+              type: integer
+        popular_treks:
+          type: array
+          items:
+            type: object
+            properties:
+              trek_id:
+                type: integer
+              trek_name:
+                type: string
+              bookings:
+                type: integer
+
+    MonthlyReport:
+      type: object
+      properties:
+        period:
+          type: string
+          example: "November 2026"
+        completed_treks:
+          type: integer
+        total_bookings:
+          type: integer
+        total_participants:
+          type: integer
+        popular_treks:
+          type: array
+          items:
+            type: object
+            properties:
+              trek_id:
+                type: integer
+              trek_name:
+                type: string
+              bookings:
+                type: integer
+
+# ── Paths ─────────────────────────────────────────────────────────────────────
+paths:
+
+  # ── Auth ────────────────────────────────────────────────────────────────────
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a new trekker account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Registration successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Missing or invalid fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login and receive a JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: Missing fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Account is blacklisted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # ── Trekker ─────────────────────────────────────────────────────────────────
+  /api/trekker/profile:
+    get:
+      tags: [Trekker]
+      summary: Get trekker profile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Trekker profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrekkerProfile'
+        '404':
+          description: Trekker not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags: [Trekker]
+      summary: Update trekker profile (name and/or contact)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 120
+                contact:
+                  type: string
+                  pattern: '^\d{10}$'
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/trekker/treks:
+    get:
+      tags: [Trekker]
+      summary: List all open treks
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of open treks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TrekSummary'
+
+  /api/trekker/treks/{id}/book:
+    post:
+      tags: [Trekker]
+      summary: Book a trek
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '201':
+          description: Trek booked successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Trek not open, no slots, or date conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Trek not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already booked or date conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/trekker/bookings:
+    get:
+      tags: [Trekker]
+      summary: Get all bookings for the logged-in trekker
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookingSummary'
+
+  /api/trekker/bookings/{id}/cancel:
+    put:
+      tags: [Trekker]
+      summary: Cancel an active booking
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Booking cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Booking is not in booked status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Booking does not belong to this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Booking not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/trekker/export-history:
+    post:
+      tags: [Trekker]
+      summary: Queue a trekking history CSV export (sent via email)
+      security:
+        - bearerAuth: []
+      responses:
+        '202':
+          description: Export queued; email will arrive shortly
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  task_id:
+                    type: string
+
+  /api/trekker/export/download:
+    get:
+      tags: [Trekker]
+      summary: Download trekking history as a CSV file
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: CSV file download
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+
+  /api/trekker/history:
+    get:
+      tags: [Trekker]
+      summary: Get completed and cancelled booking history
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of historical bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryRecord'
+
+  # ── Staff ───────────────────────────────────────────────────────────────────
+  /api/staff/dashboard:
+    get:
+      tags: [Staff]
+      summary: Get staff dashboard (name + assigned treks)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Staff dashboard data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  name:
+                    type: string
+                  assigned_treks:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AssignedTrekSummary'
+        '404':
+          description: Staff not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/staff/profile:
+    get:
+      tags: [Staff]
+      summary: Get staff profile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Staff profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffProfile'
+        '404':
+          description: Staff not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags: [Staff]
+      summary: Update staff profile (contact, experience, specialization)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                contact:
+                  type: string
+                  pattern: '^\d{10}$'
+                experience:
+                  type: string
+                specialization:
+                  type: string
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/staff/treks/{id}:
+    get:
+      tags: [Staff]
+      summary: Get assigned trek detail including participants
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Trek detail with participants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrekDetailWithParticipants'
+        '403':
+          description: Not assigned to this trek
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Trek not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags: [Staff]
+      summary: Update assigned trek slots or status (open/closed only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffTrekUpdateRequest'
+      responses:
+        '200':
+          description: Trek updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not assigned to this trek
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/staff/treks/{id}/complete:
+    put:
+      tags: [Staff]
+      summary: Mark an assigned trek as completed
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Trek and its bookings marked completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Trek end date has not passed, or trek is not closed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not assigned to this trek
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Trek not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/staff/participants:
+    get:
+      tags: [Staff]
+      summary: Get all participants across all assigned treks
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Participant list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    trek_name:
+                      type: string
+                    user_name:
+                      type: string
+                    user_email:
+                      type: string
+                    contact:
+                      type: string
+                    booking_date:
+                      type: string
+                      format: date-time
+                    status:
+                      type: string
+
+  # ── Admin ───────────────────────────────────────────────────────────────────
+  /api/admin/dashboard:
+    get:
+      tags: [Admin]
+      summary: Get overall system statistics
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardStats'
+
+  /api/admin/treks:
+    get:
+      tags: [Admin]
+      summary: List all treks (optionally filtered by search)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+          description: Search by name, location, or ID
+      responses:
+        '200':
+          description: List of treks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminTrekSummary'
+    post:
+      tags: [Admin]
+      summary: Create a new trek
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTrekRequest'
+      responses:
+        '201':
+          description: Trek created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/admin/treks/{id}:
+    get:
+      tags: [Admin]
+      summary: Get detailed info for a specific trek
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Trek detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTrekDetail'
+        '404':
+          description: Trek not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags: [Admin]
+      summary: Update a trek
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTrekRequest'
+      responses:
+        '200':
+          description: Trek updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Validation error or trek is completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Trek not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      tags: [Admin]
+      summary: Delete a trek and all its bookings
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Trek deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '404':
+          description: Trek not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/admin/staff:
+    get:
+      tags: [Admin]
+      summary: List all staff (optionally filtered by search)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+          description: Search by name or ID
+      responses:
+        '200':
+          description: List of staff
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminStaffSummary'
+    post:
+      tags: [Admin]
+      summary: Add a new staff member
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStaffRequest'
+      responses:
+        '201':
+          description: Staff added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/admin/staff/dropdown:
+    get:
+      tags: [Admin]
+      summary: Get minimal staff list for dropdowns (id + name only)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Staff dropdown data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    name:
+                      type: string
+
+  /api/admin/staff/{id}:
+    get:
+      tags: [Admin]
+      summary: Get detailed info for a specific staff member
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Staff detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminStaffSummary'
+        '404':
+          description: Staff not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags: [Admin]
+      summary: Update a staff member
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStaffRequest'
+      responses:
+        '200':
+          description: Staff updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Staff not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      tags: [Admin]
+      summary: Delete a staff member (and their user account)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Staff deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '404':
+          description: Staff not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/admin/staff/{id}/status:
+    patch:
+      tags: [Admin]
+      summary: Toggle staff account status (active ↔ blacklisted)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Status toggled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  new_status:
+                    type: string
+                    enum: [active, blacklisted]
+        '404':
+          description: Staff not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/admin/trekkers:
+    get:
+      tags: [Admin]
+      summary: List all trekkers (optionally filtered by search)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+          description: Search by name or ID
+      responses:
+        '200':
+          description: List of trekkers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    name:
+                      type: string
+                    email:
+                      type: string
+                    contact:
+                      type: string
+                    status:
+                      type: string
+                      enum: [active, blacklisted]
+
+  /api/admin/trekkers/{id}/status:
+    patch:
+      tags: [Admin]
+      summary: Toggle trekker account status (active ↔ blacklisted)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Status toggled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  new_status:
+                    type: string
+                    enum: [active, blacklisted]
+        '404':
+          description: Trekker not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/admin/bookings:
+    get:
+      tags: [Admin]
+      summary: List all bookings with optional filters
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [booked, cancelled, completed]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: search
+          in: query
+          schema:
+            type: string
+          description: Search by user name, trek name, or booking ID
+      responses:
+        '200':
+          description: List of bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminBookingSummary'
+        '400':
+          description: Invalid status or limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/admin/reports:
+    get:
+      tags: [Admin]
+      summary: Get aggregated trek and booking statistics
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Aggregated reports
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reports'
+
+  /api/admin/trekking-history:
+    get:
+      tags: [Admin]
+      summary: Get full trekking history (all users, all treks)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Trekking history records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    booking_id:
+                      type: integer
+                    user_id:
+                      type: integer
+                    user_name:
+                      type: string
+                    trek_id:
+                      type: integer
+                    trek_name:
+                      type: string
+                    location:
+                      type: string
+                    start_date:
+                      type: string
+                      format: date
+                    end_date:
+                      type: string
+                      format: date
+                    booking_status:
+                      type: string
+                    trek_status:
+                      type: string
+
+  /api/admin/reports/monthly:
+    get:
+      tags: [Admin]
+      summary: Get monthly report statistics
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 12
+        - name: year
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Monthly report
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonthlyReport'
+        '400':
+          description: Invalid or future month/year
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/admin/reports/monthly/email:
+    post:
+      tags: [Admin]
+      summary: Email a monthly report to the admin
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [month, year]
+              properties:
+                month:
+                  type: integer
+                  minimum: 1
+                  maximum: 12
+                year:
+                  type: integer
+      responses:
+        '202':
+          description: Report queued for email delivery
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Invalid or future month/year
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/admin/export/bookings:
+    get:
+      tags: [Admin - Exports]
+      summary: Download all bookings as a CSV file
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: CSV file download
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+
+  /api/admin/export/bookings/email:
+    post:
+      tags: [Admin - Exports]
+      summary: Email bookings CSV to the admin
+      security:
+        - bearerAuth: []
+      responses:
+        '202':
+          description: Export queued for email delivery
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+
+  /api/admin/export/history:
+    get:
+      tags: [Admin - Exports]
+      summary: Download trekking history as a CSV file
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: CSV file download
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+
+  /api/admin/export/history/email:
+    post:
+      tags: [Admin - Exports]
+      summary: Email trekking history CSV to the admin
+      security:
+        - bearerAuth: []
+      responses:
+        '202':
+          description: Export queued for email delivery
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+
+  /api/admin/export/report:
+    get:
+      tags: [Admin - Exports]
+      summary: Download aggregated report as a CSV file
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: CSV file download
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+
+  /api/admin/export/report/email:
+    post:
+      tags: [Admin - Exports]
+      summary: Email aggregated report CSV to the admin
+      security:
+        - bearerAuth: []
+      responses:
+        '202':
+          description: Export queued for email delivery
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+
+tags:
+  - name: Auth
+    description: Registration and login
+  - name: Trekker
+    description: Endpoints for the Trekker role
+  - name: Staff
+    description: Endpoints for the Staff role
+  - name: Admin
+    description: Endpoints for the Admin role
+  - name: Admin - Exports
+    description: CSV download and email export endpoints (Admin only)
