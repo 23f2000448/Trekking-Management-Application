@@ -331,7 +331,12 @@ def update_trek(id):
             return jsonify({"error": "Duration must equal the number of days between start and end date."}), 400
 
         if data.get("status"):
-            trek.status = TrekStatus(data["status"])
+            new_status = TrekStatus(data["status"])
+            
+            if new_status == TrekStatus.COMPLETED and trek.end_date > date.today():
+                return jsonify({"error": "Trek cannot be marked as completed before its end date."}), 400
+
+            trek.status = new_status
 
         if data.get("difficulty"):
             trek.difficulty = TrekDifficulty(data["difficulty"])
