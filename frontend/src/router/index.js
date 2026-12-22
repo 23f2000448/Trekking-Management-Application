@@ -4,7 +4,8 @@ import { useAuthStore } from '@/stores/auth'
 const routes = [
   {
     path: '/',
-    redirect: '/login',
+    name: 'Index',
+    component: () => import('@/views/public/HomeView.vue')
   },
 
   {
