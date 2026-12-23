@@ -1,6 +1,6 @@
 <template>
 
-  <AppLayout>
+  <DashboardLayout>
     <template #sidebar>
       <TrekkerSidebar />
     </template>
@@ -50,14 +50,14 @@
       :cancellingId="cancellingId"
       @cancel="cancelBooking"
     />
-  </AppLayout>
+  </DashboardLayout>
   
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { apiFetch } from '@/services/api.js';
-import AppLayout from '@/components/AppLayout.vue';
+import DashboardLayout from '@/layouts/DashboardLayout.vue';
 import StatCard from '@/components/StatCard.vue';
 import TrekkerSidebar from '@/components/trekker/TrekkerSidebar.vue';
 import AvailableTreksTable from '@/components/trekker/AvailableTreksTable.vue';

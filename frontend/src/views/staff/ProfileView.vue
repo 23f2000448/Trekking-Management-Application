@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  <DashboardLayout>
 
     <template #sidebar>
       <StaffSidebar />
@@ -84,13 +84,13 @@
       </div>
     </div>
 
-  </AppLayout>
+  </DashboardLayout>
 </template>
 
 <script setup>
 import { reactive, ref, onMounted } from 'vue';
 import { apiFetch } from '@/services/api.js';
-import AppLayout from '@/components/AppLayout.vue';
+import DashboardLayout from '@/layouts/DashboardLayout.vue';
 import StaffSidebar from '@/components/staff/StaffSidebar.vue';
 
 const profile = ref({});

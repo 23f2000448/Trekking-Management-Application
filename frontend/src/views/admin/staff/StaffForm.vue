@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  <DashboardLayout>
 
     <template #sidebar>
       <AdminSidebar />
@@ -74,14 +74,14 @@
       </div>
     </div>
 
-  </AppLayout>
+  </DashboardLayout>
 </template>
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import AppLayout from '@/components/AppLayout.vue';
+import DashboardLayout from '@/layouts/DashboardLayout.vue';
 import AdminSidebar from '@/components/admin/AdminSidebar.vue';
 import { apiFetch } from '@/services/api.js';
 
@@ -121,7 +121,7 @@ async function getStaff() {
     }
 
     Object.assign(data, result);
-  } catch (e) {
+  } catch {
     loadError.value = 'Could not connect to the server.';
   }
 }
@@ -152,7 +152,7 @@ async function saveStaff() {
     }
 
     router.push({ name: 'ManageStaff' });
-  } catch (e) {
+  } catch {
     saveError.value = 'Could not connect to the server.';
   }
 }

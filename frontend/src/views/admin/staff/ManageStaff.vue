@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  <DashboardLayout>
 
     <template #sidebar>
       <AdminSidebar />
@@ -42,14 +42,14 @@
       </div>
     </div>
 
-  </AppLayout>
+  </DashboardLayout>
 </template>
 
 <script setup>
 import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import AppLayout from '@/components/AppLayout.vue';
+import DashboardLayout from '@/layouts/DashboardLayout.vue';
 import AdminSidebar from '@/components/admin/AdminSidebar.vue';
 import StaffTable from '@/components/admin/StaffTable.vue';
 import { apiFetch } from '@/services/api.js';
@@ -81,7 +81,7 @@ async function loadStaff(searchTerm) {
     }
 
     staff.value = data;
-  } catch (e) {
+  } catch {
     error.value = 'Could not connect to the server.';
   } finally {
     isLoading.value = false;
@@ -128,7 +128,7 @@ async function deleteStaff(id) {
     }
 
     staff.value = staff.value.filter((member) => member.id !== staffId);    
-  } catch (e) {
+  } catch {
     error.value = 'Could not connect to the server.';
   }
 }
@@ -154,7 +154,7 @@ async function toggleStaffStatus(id) {
 
     const member = staff.value.find((staffMember) => staffMember.id === staffId);
     if (member) member.status = data.new_status;
-  } catch (e) {
+  } catch {
     error.value = 'Could not connect to the server.';
   }
 }

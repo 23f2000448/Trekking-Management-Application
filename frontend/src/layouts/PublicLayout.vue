@@ -14,8 +14,6 @@ import PublicNavbar from '@/components/common/PublicNavbar.vue'
 <style scoped>
 .public-layout {
   --header-height: 72px;
-  --forest: #124b35;
-  --accent: #197449;
 }
 
 .auth {

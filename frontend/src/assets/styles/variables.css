@@ -1,0 +1,14 @@
+:root {
+  --color-primary: #197449;
+  --color-primary-dark: #124b35;
+  --color-surface: #fff;
+  --color-text: #20382e;
+  --font-sans: system-ui, sans-serif;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+  --shadow-card: 0 2px 4px rgb(0 0 0 / 8%);
+}

@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  <DashboardLayout>
 
     <template #sidebar>
       <AdminSidebar />
@@ -39,14 +39,14 @@
       <TrekkingHistoryTable :history="history" />
     </div>
 
-  </AppLayout>
+  </DashboardLayout>
 </template>
 
 <script setup>
 import { ref, onMounted } from "vue";
 
 import { apiFetch } from "@/services/api.js";
-import AppLayout from "@/components/AppLayout.vue";
+import DashboardLayout from "@/layouts/DashboardLayout.vue";
 import AdminSidebar from "@/components/admin/AdminSidebar.vue";
 import TrekkingHistoryTable from "@/components/admin/TrekkingHistoryTable.vue";
 
@@ -76,7 +76,7 @@ async function loadHistory() {
 
     history.value = data;
 
-  } catch (e) {
+  } catch {
     error.value = "Could not connect to the server.";
   } finally {
     isLoading.value = false;

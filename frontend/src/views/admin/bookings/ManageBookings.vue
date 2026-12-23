@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  <DashboardLayout>
 
     <template #sidebar>
       <AdminSidebar />
@@ -63,13 +63,13 @@
       </div>
     </div>
 
-  </AppLayout>
+  </DashboardLayout>
 </template>
 
 <script setup>
 import { onMounted, ref, watch } from 'vue';
 
-import AppLayout from '@/components/AppLayout.vue';
+import DashboardLayout from '@/layouts/DashboardLayout.vue';
 import AdminSidebar from '@/components/admin/AdminSidebar.vue';
 import BookingTable from '@/components/admin/BookingTable.vue';
 import { apiFetch } from '@/services/api.js';
@@ -102,7 +102,7 @@ async function loadBookings(selectedStatus, searchTerm = '') {
     }
     
     bookings.value = data;
-  } catch (e) {
+  } catch {
     error.value = 'Could not connect to the server.';
   } finally {
     isLoading.value = false;

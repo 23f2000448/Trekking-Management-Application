@@ -29,7 +29,7 @@
 
           <div v-if="error" class="alert alert-danger py-2">{{ error }}</div>
 
-          <button type="submit" class="btn btn-primary w-100">Register</button>
+          <BaseButton type="submit" class="w-100" :loading="submitting">Register</BaseButton>
         </form>
 
         <p class="text-center text-muted small mt-3 mb-0">
@@ -44,12 +44,14 @@
 
 
 <script setup>
+import BaseButton from '@/components/base/BaseButton.vue';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { apiFetch } from '@/services/api';
 
 const router = useRouter();
+const submitting = ref(false);
 
 const name = ref('');
 const email = ref('');
@@ -58,6 +60,7 @@ const confirmPassword = ref('');
 const error = ref('');
 
 async function register() {
+  if (submitting.value) return;
   error.value = '';
 
   if (password.value !== confirmPassword.value) {
@@ -65,6 +68,7 @@ async function register() {
     return;
   }
 
+  submitting.value = true;
   try {
     const response = await apiFetch('/api/auth/register', {
       method: 'POST',
@@ -84,6 +88,8 @@ async function register() {
     router.push({ name: 'Login' });
   } catch {
     error.value = 'Something went wrong. Please try again.';
+  } finally {
+    submitting.value = false;
   }
 }
 </script>

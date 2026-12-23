@@ -1,6 +1,6 @@
 
 <template>
-  <AppLayout>
+  <DashboardLayout>
 
     <template #sidebar>
       <StaffSidebar />
@@ -66,7 +66,7 @@
       <ParticipantsTable :participants="trek.participants" />
     </template>
 
-  </AppLayout>
+  </DashboardLayout>
 </template>
 
 <script setup>
@@ -74,7 +74,7 @@ import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { apiFetch } from '@/services/api.js';
-import AppLayout from '@/components/AppLayout.vue';
+import DashboardLayout from '@/layouts/DashboardLayout.vue';
 import StaffSidebar from '@/components/staff/StaffSidebar.vue';
 
 import TrekInfoCard from '@/components/staff/TrekInfoCard.vue';

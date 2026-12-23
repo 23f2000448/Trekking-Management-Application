@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  <DashboardLayout>
 
     <template #sidebar>
       <AdminSidebar />
@@ -36,13 +36,13 @@
       </div>
     </div>
 
-  </AppLayout>
+  </DashboardLayout>
 </template>
 
 <script setup>
 import { onMounted, ref, watch } from 'vue';
 
-import AppLayout from '@/components/AppLayout.vue';
+import DashboardLayout from '@/layouts/DashboardLayout.vue';
 import AdminSidebar from '@/components/admin/AdminSidebar.vue';
 import TrekkerTable from '@/components/admin/TrekkerTable.vue';
 import { apiFetch } from '@/services/api.js';
@@ -72,7 +72,7 @@ async function loadTrekkers(searchTerm) {
     }
 
     trekkers.value = data;
-  } catch (e) {
+  } catch {
     error.value = 'Could not connect to the server.';
   } finally {
     isLoading.value = false;
@@ -100,7 +100,7 @@ async function toggleTrekkerStatus(id) {
 
     const trekker = trekkers.value.find((trekker) => trekker.id === trekkerId);
     if (trekker) trekker.status = data.new_status;
-  } catch (e) {
+  } catch {
     error.value = 'Could not connect to the server.';
   }
 }

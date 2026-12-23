@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  <DashboardLayout>
 
     <template #sidebar>
       <AdminSidebar />
@@ -41,7 +41,7 @@
       </div>
     </div>
 
-  </AppLayout>
+  </DashboardLayout>
 </template>
 
 
@@ -49,7 +49,7 @@
 import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import AppLayout from '@/components/AppLayout.vue';
+import DashboardLayout from '@/layouts/DashboardLayout.vue';
 import AdminSidebar from '@/components/admin/AdminSidebar.vue';
 import TrekTable from '@/components/admin/TrekTable.vue';
 import { apiFetch } from '@/services/api.js';
@@ -81,7 +81,7 @@ async function loadTreks(searchTerm) {
     }
 
     treks.value = data;
-  } catch (e) {
+  } catch {
     error.value = 'Could not connect to the server.';
   } finally {
     isLoading.value = false;
@@ -122,7 +122,7 @@ async function deleteTrek(id) {
     }
 
     treks.value = treks.value.filter((trek) => trek.id !== trekId);
-  } catch (e) {
+  } catch {
     error.value = 'Could not connect to the server.';
   }
 }

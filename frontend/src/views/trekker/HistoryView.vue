@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  <DashboardLayout>
 
     <template #sidebar>
       <TrekkerSidebar />
@@ -53,13 +53,13 @@
       </div>
     </div>
 
-  </AppLayout>
+  </DashboardLayout>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
 import { apiFetch } from '@/services/api.js'
-import AppLayout from '@/components/AppLayout.vue'
+import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import TrekkerSidebar from '@/components/trekker/TrekkerSidebar.vue'
 
 const history = ref([])

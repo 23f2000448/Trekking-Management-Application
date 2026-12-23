@@ -19,7 +19,7 @@
 
           <div v-if="errorMessage" class="alert alert-danger py-2">{{ errorMessage }}</div>
 
-          <button type="submit" class="btn btn-primary w-100">Login</button>
+          <BaseButton type="submit" class="w-100" :loading="submitting">Login</BaseButton>
         </form>
 
         <p class="text-center text-muted small mt-3 mb-0">
@@ -34,6 +34,7 @@
 
 
 <script setup>
+import BaseButton from '@/components/base/BaseButton.vue';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useRoute } from 'vue-router';
@@ -43,6 +44,7 @@ import { useAuthStore } from '@/stores/auth.js';
 
 const route = useRoute();
 const router = useRouter();
+const submitting = ref(false);
 const authStore = useAuthStore();
 
 const email = ref('');
@@ -54,8 +56,10 @@ errorMessage.value = route.query.reason === 'deactivated'
   : errorMessage.value;
 
 async function login() {
+  if (submitting.value) return;
   errorMessage.value = '';
 
+  submitting.value = true;
   try {
     const response = await apiFetch('/api/auth/login', {
       method: 'POST',
@@ -75,6 +79,8 @@ async function login() {
     router.push(`/${data.user.role}/dashboard`);
   } catch {
     errorMessage.value = 'Something went wrong. Please try again.';
+  } finally {
+    submitting.value = false;
   }
 }
 </script>

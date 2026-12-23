@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  <DashboardLayout>
 
     <template #sidebar>
       <StaffSidebar />
@@ -32,7 +32,7 @@
       </div>
     </div>
 
-  </AppLayout>
+  </DashboardLayout>
 </template>
 
 <script setup>
@@ -40,7 +40,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { apiFetch } from '@/services/api.js';
-import AppLayout from '@/components/AppLayout.vue';
+import DashboardLayout from '@/layouts/DashboardLayout.vue';
 import StatCard from '@/components/StatCard.vue';
 import StaffSidebar from '@/components/staff/StaffSidebar.vue';
 import AssignedTreksTable from '@/components/staff/AssignedTreksTable.vue';
@@ -79,7 +79,7 @@ async function loadDashboard() {
 
     assignedTreks.value = data.assigned_treks;
     name.value = data.name;
-  } catch (e) {
+  } catch {
     error.value = 'Could not connect to the server.'
   } finally {
     isLoading.value = false;

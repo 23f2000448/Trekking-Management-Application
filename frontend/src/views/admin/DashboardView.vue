@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  <DashboardLayout>
 
     <template #sidebar>
       <AdminSidebar />
@@ -28,7 +28,7 @@
       <BookingTable :bookings="recentBookings" />
     </div>
 
-  </AppLayout>
+  </DashboardLayout>
 </template>
 
 
@@ -36,7 +36,7 @@
 import { ref, onMounted } from "vue";
 import { apiFetch } from '@/services/api.js';
 import StatCard from "@/components/StatCard.vue";
-import AppLayout from '@/components/AppLayout.vue';
+import DashboardLayout from '@/layouts/DashboardLayout.vue';
 import AdminSidebar from '@/components/admin/AdminSidebar.vue'
 import BookingTable from "@/components/admin/BookingTable.vue";
 
@@ -103,7 +103,7 @@ async function loadDashboard() {
     }
 
     recentBookings.value = bookingsData;
-  } catch (e) {
+  } catch {
     error.value = 'Could not connect to the server.';
   } finally {
     isLoading.value = false;

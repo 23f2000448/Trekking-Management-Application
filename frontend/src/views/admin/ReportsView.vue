@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  <DashboardLayout>
 
     <template #sidebar>
       <AdminSidebar />
@@ -81,13 +81,13 @@
       </div>
     </div>
 
-  </AppLayout>
+  </DashboardLayout>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
 import { apiFetch } from '@/services/api.js'
-import AppLayout from '@/components/AppLayout.vue'
+import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import AdminSidebar from '@/components/admin/AdminSidebar.vue'
 import TrekStats from '@/components/admin/reports/TrekStats.vue'
 import BookingStats from '@/components/admin/reports/BookingStats.vue'
