@@ -1,5 +1,5 @@
 <template>
-  <div class="min-vh-100 d-flex align-items-center justify-content-center bg-light">
+  <div class="p-3 d-flex align-items-center justify-content-center bg-light">
     <div class="card shadow-sm" style="width: 420px;">
       <div class="card-body p-4">
 
@@ -73,7 +73,7 @@ async function login() {
 
     authStore.login(data.token, data.user);
     router.push(`/${data.user.role}/dashboard`);
-  } catch (err) {
+  } catch {
     errorMessage.value = 'Something went wrong. Please try again.';
   }
 }

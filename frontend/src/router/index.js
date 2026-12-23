@@ -4,23 +4,25 @@ import { useAuthStore } from '@/stores/auth'
 const routes = [
   {
     path: '/',
-    name: 'Index',
-    component: () => import('@/views/public/HomeView.vue')
+    component: () => import('@/layouts/PublicLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Index',
+        component: () => import('@/views/public/HomeView.vue'),
+      },
+      {
+        path: 'login',
+        name: 'Login',
+        component: () => import('@/views/auth/LoginView.vue'),
+      },
+      {
+        path: 'register',
+        name: 'Register',
+        component: () => import('@/views/auth/RegisterView.vue'),
+      },
+    ],
   },
-
-  {
-    path: '/login',
-    name: 'Login',
-    component: () => import('@/views/auth/LoginView.vue'),
-  },
-
-  {
-    path: '/register',
-    name: 'Register',
-    component: () => import('@/views/auth/RegisterView.vue'),
-  },
-
-
   {
     path: '/trekker',
     name: 'Trekker',
@@ -144,6 +146,13 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition
+    if (to.hash === '#treks' || to.hash === '#destinations') {
+      return { el: to.hash, top: document.querySelector('header')?.offsetHeight ?? 0 }
+    }
+    return { top: 0 }
+  },
 })
 
 router.beforeEach((to) => {

@@ -1,5 +1,5 @@
 <template>
-  <div class="min-vh-100 d-flex align-items-center justify-content-center bg-light">
+  <div class="p-3 d-flex align-items-center justify-content-center bg-light">
     <div class="card shadow-sm" style="width: 420px;">
       <div class="card-body p-4">
 
@@ -82,7 +82,7 @@ async function register() {
     }
 
     router.push({ name: 'Login' });
-  } catch (err) {
+  } catch {
     error.value = 'Something went wrong. Please try again.';
   }
 }
